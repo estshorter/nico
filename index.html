@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ニコニコ動画 定量分析 補足記事一覧</title>
-  <meta name="description" content="ニコニコ動画のソフトウェアトーク関連定量分析動画の補足ページ・データ一覧です。" />
+  <title>ニコニコ動画 定量分析 アーカイブ（第1回〜第18回）</title>
+  <meta name="description" content="ニコニコ動画のソフトウェアトーク関連定量分析シリーズ第1回〜第18回の結論・対象データ期間・図表アーカイブ一覧です。" />
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
+      --surface-alt: #f1f5f9;
       --text: #1e293b;
       --muted: #475569;
       --border: #e2e8f0;
       --accent: #2563eb;
+      --accent-soft: #eff6ff;
       --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
       --radius: 12px;
     }
@@ -30,7 +32,7 @@
     }
 
     .container {
-      max-width: 820px;
+      max-width: 960px;
       margin: 0 auto;
       padding: 24px 16px 64px;
     }
@@ -39,14 +41,14 @@
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
       border-radius: var(--radius);
-      padding: 26px 24px;
-      margin-bottom: 24px;
+      padding: 28px 24px;
+      margin-bottom: 22px;
       box-shadow: var(--shadow);
     }
 
     header.hero h1 {
       margin: 0 0 8px;
-      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      font-size: clamp(1.32rem, 3vw, 1.78rem);
       line-height: 1.35;
     }
 
@@ -56,9 +58,59 @@
       font-size: 0.94rem;
     }
 
+    .note-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius) var(--radius) 0;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    button.ctrl-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    button.ctrl-btn:hover {
+      border-color: var(--accent);
+    }
+
+    button.ctrl-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
     .article-list {
       display: grid;
-      gap: 16px;
+      gap: 14px;
     }
 
     a.article-card {
@@ -67,7 +119,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 20px 22px;
+      padding: 18px 20px;
       box-shadow: var(--shadow);
       color: inherit;
       transition: border-color 0.15s ease, transform 0.15s ease;
@@ -78,24 +130,102 @@
       transform: translateY(-1px);
     }
 
+    a.article-card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
     .meta {
       font-size: 0.82rem;
       font-weight: 700;
       color: var(--accent);
-      margin-bottom: 4px;
+    }
+
+    .cat-pill {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
     .article-card h2 {
       margin: 0 0 8px;
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       color: #0f172a;
+      line-height: 1.4;
     }
 
-    .article-card p {
-      margin: 0;
-      font-size: 0.92rem;
+    .card-summary {
+      margin: 0 0 10px;
+      font-size: 0.93rem;
+      color: var(--text);
+    }
+
+    .card-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 18px;
+      font-size: 0.83rem;
       color: var(--muted);
     }
+
+    details.quick-table {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    details.quick-table summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 0.95rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      min-width: 640px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    td a:hover { text-decoration: underline; }
 
     footer {
       text-align: center;
@@ -108,21 +238,409 @@
 <body>
   <div class="container">
     <header class="hero">
-      <h1>ニコニコ動画 定量分析 補足記事一覧</h1>
-      <p>動画本編で省略した図表や検定結果、詳しいデータ検証を回ごとにまとめています。</p>
+      <h1>ニコニコ動画 定量分析 アーカイブ（第1回〜第18回）</h1>
+      <p>スナップショット検索API v2を用いたソフトウェアトーク関連動画の分析シリーズについて、各回の結論・対象データ期間・使用図表をまとめています。</p>
     </header>
 
-    <main class="article-list">
-      <a class="article-card" href="18/">
-        <div class="meta">第18回・投稿タイミング検証</div>
+    <div class="note-box">
+      同じ「2025年ソフトウェアトーク全体」でも、スナップショットを取得した時期（2024年1月／2026年2〜6月／2026年8〜11月）や歌唱系除外・重複カウントの有無によって母数は変わります。各回の数値はそれぞれに記載した対象期間・定義とあわせて参照してください。
+    </div>
+
+    <div class="controls">
+      <div class="filter-group" role="group" aria-label="テーマ絞り込み">
+        <button class="ctrl-btn active" type="button" data-filter="all">すべて (18)</button>
+        <button class="ctrl-btn" type="button" data-filter="overall">全体・生態系</button>
+        <button class="ctrl-btn" type="button" data-filter="ranking">ランキング・キャラ</button>
+        <button class="ctrl-btn" type="button" data-filter="genre">ジャンル別比較</button>
+        <button class="ctrl-btn" type="button" data-filter="character">キャラクター分析</button>
+        <button class="ctrl-btn" type="button" data-filter="destination">目的地・投稿時刻</button>
+      </div>
+      <button class="ctrl-btn" type="button" id="sort-toggle">第1回から並べる</button>
+    </div>
+
+    <main class="article-list" id="article-list">
+      <a class="article-card" href="18/" data-ep="18" data-cat="destination">
+        <div class="card-top">
+          <span class="meta">第18回・投稿タイミング検証</span>
+          <span class="cat-pill">目的地・投稿時刻</span>
+        </div>
         <h2>全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証</h2>
-        <p>2025年ソフトウェアトーク動画149,823件を対象に、動画本編で省いた解説・劇場・旅行の図表と、時刻固定・初投稿・00分避け・平日土日別・ランキング影響の検証結果をまとめました。</p>
+        <p class="card-summary">空き時間帯の高再生は特定常連による錯覚であり、同一投稿者で比べると何時に出しても倍率はほぼ1.00倍に収まる。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2025年1月1日〜12月31日（累計再生数は2026年11月時点）</span>
+          <span><strong>対象：</strong>149,823件・10,609人（歌唱系除外）</span>
+        </div>
+      </a>
+      <a class="article-card" href="17/" data-ep="17" data-cat="destination">
+        <div class="card-top">
+          <span class="meta">第17回・旅行目的地分析</span>
+          <span class="cat-pill">目的地・投稿時刻</span>
+        </div>
+        <h2>ボイロ旅行動画 目的地分析（車載との大逆転劇）</h2>
+        <p class="card-summary">観光と食が主役の旅行動画では大阪・京都・沖縄が急浮上し、小樽（単独1位）の聖地巡礼や岐阜県旅行祭など企画の推進力に加え、海外では在外・長期滞在クリエイターの単独独占も目立つ。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>〜2026年10月末頃（海外年次推移は2019〜2026年）</span>
+          <span><strong>対象：</strong>ボイロ旅行カテゴリ 全19,724件（有効17,930件：国内16,559.0pt＋海外1,371.0pt、1動画＝1.0pt均等按分）</span>
+        </div>
+      </a>
+      <a class="article-card" href="16/" data-ep="16" data-cat="destination">
+        <div class="card-top">
+          <span class="meta">第16回・車載目的地分析</span>
+          <span class="cat-pill">目的地・投稿時刻</span>
+        </div>
+        <h2>ボイロ車載主、どこ走ってる？ ～都道府県別ランキング～</h2>
+        <p class="card-summary">大都市圏の人口と「走ること自体が楽しい場所」が上位に集まりやすく、富士山バイアス修正後も静岡は伊豆半島の快走路で2位を保つ。鹿児島や長野では特定個人の多作投稿も順位を押し上げていた。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2011年3月〜2026年10月</span>
+          <span><strong>対象：</strong>ボイロ車載カテゴリ 42,696件（明確な目的地あり 30,148件、1動画＝1.0pt均等按分・総重み28,968.0pt）</span>
+        </div>
+      </a>
+      <a class="article-card" href="15/" data-ep="15" data-cat="character">
+        <div class="card-top">
+          <span class="meta">第15回・しゅおりり生態系</span>
+          <span class="cat-pill">キャラクター分析</span>
+        </div>
+        <h2>データで追い詰められる彩澄りりせ</h2>
+        <p class="card-summary">しゅおりり界隈は両刀約4割・単独約6割で、両刀の8割超が3本目までに相方を迎えている。12本目まで単独を貫いた人が以降に追加する確率は約30%と計算される。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2021年9月〜2026年9月（VOICEPEAK期コホートは2023年1月13日〜）</span>
+          <span><strong>対象：</strong>タグ部分一致「彩澄 OR しゅおりり」 7,289件・投稿者 624名</span>
+        </div>
+      </a>
+      <a class="article-card" href="14/" data-ep="14" data-cat="character">
+        <div class="card-top">
+          <span class="meta">第14回・彩澄りりせ大解剖</span>
+          <span class="cat-pill">キャラクター分析</span>
+        </div>
+        <h2>彩澄りりせ誕生祭・りりせ界隈データ大解剖</h2>
+        <p class="card-summary">2026年はSynthesizer Vによる歌動画と実況・解説を軸に1.5倍ペースで拡大中。ショートが入口、ロングが定着を担い、全動画の約4割で彩澄しゅおと共演している。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>〜2026年8月15日（ボイロ2022年〜、ボカロ2025年〜、短尺比較2026年4月15日〜）</span>
+          <span><strong>対象：</strong>tagsExact=&quot;彩澄りりせ&quot; 総取得 2,948件・有効 2,931件（短尺比較はボイロ系423本）</span>
+        </div>
+      </a>
+      <a class="article-card" href="13/" data-ep="13" data-cat="overall">
+        <div class="card-top">
+          <span class="meta">第13回・投稿者生態系</span>
+          <span class="cat-pill">全体・生態系</span>
+        </div>
+        <h2>ボイロ界隈の投稿者数推移・初投稿者の生態系</h2>
+        <p class="card-summary">新規バブル後の拡大期を終えて高齢化社会に入りつつ、定着層・過去最多の復帰勢・旅行への移動層が下支えしている。ただ直近の新規半減は生態系の危機につながる。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2011年〜2025年</span>
+          <span><strong>対象：</strong>ソフトウェアトーク全体（歌唱系除外、2022年 12,482人 / 2025年 9,458人）</span>
+        </div>
+      </a>
+      <a class="article-card" href="12/" data-ep="12" data-cat="overall">
+        <div class="card-top">
+          <span class="meta">第12回・ランキング構造分析</span>
+          <span class="cat-pill">全体・生態系</span>
+        </div>
+        <h2>総合ランキングはボイロ一強？ ~消えたボカロと例のアレ~</h2>
+        <p class="card-summary">通年再生数ではボカロ・公式アニメ・例のアレも大きいが、ボカロは初動で伸びにくく例のアレはいいねが集まりにくいため24時間ランキングから落ち、空いた枠をボイロが埋めている。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2025年通年（1月1日〜12月31日）および 2026年6月13日23時 24時間ランキング</span>
+          <span><strong>対象：</strong>2025年全動画 1,027,436本（総再生12.6億回・総いいね4,501万回）／ ランキング上位100件</span>
+        </div>
+      </a>
+      <a class="article-card" href="11/" data-ep="11" data-cat="genre">
+        <div class="card-top">
+          <span class="meta">第11回・統計の罠</span>
+          <span class="cat-pill">ジャンル別比較</span>
+        </div>
+        <h2>ボイロ解説の動画尺、本当に短くなっている？～3分短縮化のワケ～</h2>
+        <p class="card-summary">2024年の急な短縮化は年100本以上投稿する少数（6人）が0〜2分動画を約1,741本出したことによる統計の罠で、除外すると尺は7分前後で安定している。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2024年〜2025年中心（補正前後の推移は2020〜2025年）</span>
+          <span><strong>対象：</strong>ボイロ解説カテゴリ 0〜2分動画（2023年 2,501本 / 2024年 2,503本 / 2025年 1,070本）</span>
+        </div>
+      </a>
+      <a class="article-card" href="10/" data-ep="10" data-cat="genre">
+        <div class="card-top">
+          <span class="meta">第10回・車載短尺化の要因</span>
+          <span class="cat-pill">ジャンル別比較</span>
+        </div>
+        <h2>視聴者のニーズじゃない。ボイロ車載の動画時間が短縮化した理由</h2>
+        <p class="card-summary">車載・旅行の短尺化は視聴者ニーズへの適応ではなく、2022年の再生数低下を受けて長尺制作の採算が合わなくなった投稿者側の省エネ防衛策だった。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2020年〜2025年（車載の時間分布KDEは2022〜2025年）</span>
+          <span><strong>対象：</strong>主要6ジャンル（「祭」タグ除外の車載分布検証を含む）</span>
+        </div>
+      </a>
+      <a class="article-card" href="09/" data-ep="9" data-cat="genre">
+        <div class="card-top">
+          <span class="meta">第9回・いいね率生態系</span>
+          <span class="cat-pill">ジャンル別比較</span>
+        </div>
+        <h2>いいね率はジャンルで決まる？ ～ボイロ動画の生態系分析～</h2>
+        <p class="card-summary">いいね率は再生数が伸びるほど下がるため、ジャンル内の相対位置（上位%）を揃えると、実況・解説（都会型）、キッチン・劇場（町型）、車載・旅行（村型）に分かれる。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2025年投稿動画（viewCounter &gt; 0、各ビン10本以上）</span>
+          <span><strong>対象：</strong>6ジャンル＋全体（500〜1,000再生帯の確認母数：17,349本）</span>
+        </div>
+      </a>
+      <a class="article-card" href="08/" data-ep="8" data-cat="genre">
+        <div class="card-top">
+          <span class="meta">第8回・ジニ係数分析</span>
+          <span class="cat-pill">ジャンル別比較</span>
+        </div>
+        <h2>ボイロ車載はニコニコで一番平和なガラパゴスである</h2>
+        <p class="card-summary">ボイロ全体のジニ係数は0.8強と格差が大きい一方、車載だけは0.6前後と極端に平らで、底辺に埋もれにくい代わりに上にも突き抜けにくい。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2020〜2025年（分布は2025年）</span>
+          <span><strong>対象：</strong>2025年車載 5,171本・全体 135,735本（動画単位のジニ係数）</span>
+        </div>
+      </a>
+      <a class="article-card" href="07/" data-ep="7" data-cat="genre">
+        <div class="card-top">
+          <span class="meta">第7回・4分RTA検証</span>
+          <span class="cat-pill">ジャンル別比較</span>
+        </div>
+        <h2>ボイロキッチンが「美味しい」理由～再生数中央値1200の謎～</h2>
+        <p class="card-summary">食の普遍性と約4分の短いフォーマットが重なって視聴者の回遊を促し、新人・中堅を含めた中央値1,200再生超につながっている。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2025年中心（動画時間の推移は2020〜2025年）</span>
+          <span><strong>対象：</strong>2025年ボイロキッチン 4,640本（4,642本）、ほか主要5ジャンル</span>
+        </div>
+      </a>
+      <a class="article-card" href="06/" data-ep="6" data-cat="genre">
+        <div class="card-top">
+          <span class="meta">第6回・1000再生の難化</span>
+          <span class="cat-pill">ジャンル別比較</span>
+        </div>
+        <h2>1000再生、難しくなっていませんか？【VOICEROID車載】</h2>
+        <p class="card-summary">今の1000再生（上位3割＝偏差値55）は2018年当時の約4,000再生に相当するため、まず各ジャンル中央値（車載574回）を第一目標に置くほうが現実的である。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2018年・2022年・2025年（中央値推移は2018〜2025年毎年）</span>
+          <span><strong>対象：</strong>ボイロ車載（18年 2,551本 / 22年 5,215本 / 25年 5,171本）、25年ソフトトーク全体 135,532本</span>
+        </div>
+      </a>
+      <a class="article-card" href="05/" data-ep="5" data-cat="ranking">
+        <div class="card-top">
+          <span class="meta">第5回・キャラランキング（投稿数）</span>
+          <span class="cat-pill">ランキング・キャラ</span>
+        </div>
+        <h2>ジャンル別ボイロランキング2025～車載主の小樽組への異常な愛情～</h2>
+        <p class="card-summary">全体TOP5は再生数順と同じ顔ぶれでも、ジャンル別では解説1位ずんだもん・劇場1位琴葉茜へ入れ替わり、車載では有料の小樽組3人がTOP10に並ぶ。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2025年単年</span>
+          <span><strong>対象：</strong>ソフトウェアトーク全体・主要6ジャンル（ユニーク動画本数ベース、歌唱系除外）</span>
+        </div>
+      </a>
+      <a class="article-card" href="04/" data-ep="4" data-cat="overall">
+        <div class="card-top">
+          <span class="meta">第4回・ジャンル別生存率</span>
+          <span class="cat-pill">全体・生態系</span>
+        </div>
+        <h2>ボイロ車載主の寿命3年は「長い方」だった！？</h2>
+        <p class="card-summary">全体では1年以内に68.5%が引退し、車載の寿命3年は長い部類に入る。一方、全体再生数が半減する中でもボイロ投稿者数は17.4%減にとどまっている。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2011年〜2025年（ニコニコ全体比較は2020年〜2025年）</span>
+          <span><strong>対象：</strong>約100万件（2025年：ニコニコ全体784,191本 / ボイロ135,735本、現役投稿者9,603人）</span>
+        </div>
+      </a>
+      <a class="article-card" href="03/" data-ep="3" data-cat="ranking">
+        <div class="card-top">
+          <span class="meta">第3回・キャラランキング（再生数）</span>
+          <span class="cat-pill">ランキング・キャラ</span>
+        </div>
+        <h2>ボイロ（広義）ランキング2025【100万件動画集計】</h2>
+        <p class="card-summary">結月ゆかりは2025年も全期間も総合1位を守った一方、界隈全体の再生数はここ4年で半減している。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2011年〜2025年（15年分）および2025年単年</span>
+          <span><strong>対象：</strong>ソフトウェアトーク関連動画 約100万件・129キャラクター（歌唱系除外、タグ基準）</span>
+        </div>
+      </a>
+      <a class="article-card" href="02/" data-ep="2" data-cat="overall">
+        <div class="card-top">
+          <span class="meta">第2回・継続率と寿命</span>
+          <span class="cat-pill">全体・生態系</span>
+        </div>
+        <h2>ボイロ車載主の寿命3年説を検証する</h2>
+        <p class="card-summary">引退者の6割超が1年未満、3年時点までに92%が引退しており、寿命3年説は実測とも一致する。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2011年〜2025年</span>
+          <span><strong>対象：</strong>ボイロ車載カテゴリ（最後の投稿から1年以上経過を引退と定義）</span>
+        </div>
+      </a>
+      <a class="article-card" href="01/" data-ep="1" data-cat="overall">
+        <div class="card-top">
+          <span class="meta">第1回・車載年次推移</span>
+          <span class="cat-pill">全体・生態系</span>
+        </div>
+        <h2>ボイロ車載14年 データで振り返り</h2>
+        <p class="card-summary">投稿本数と新規参入は堅調である一方、総再生数と1本あたり再生数は2022年以降減少が続いている。</p>
+        <div class="card-specs">
+          <span><strong>対象期間：</strong>2011年〜2023年（再生数分布・中央値は2018年〜2024年1月21日時点）</span>
+          <span><strong>対象：</strong>ボイロ車載関連タグ群（ボイロ旅行タグ除外、2023年：5,896本・新規投稿者316人）</span>
+        </div>
       </a>
     </main>
 
+    <details class="quick-table">
+      <summary>全18回の早見表（第1回〜第18回）を開く</summary>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>回</th>
+              <th>タイトル・テーマ</th>
+              <th>対象データ期間</th>
+              <th>結論</th>
+            </tr>
+          </thead>
+          <tbody id="quick-table-body">
+          <tr data-ep="18">
+            <td class="num"><a href="18/">第18回</a></td>
+            <td><a href="18/">全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証</a></td>
+            <td>2025年1月1日〜12月31日（累計再生数は2026年11月時点）</td>
+            <td>空き時間帯の高再生は特定常連による錯覚であり、同一投稿者で比べると何時に出しても倍率はほぼ1.00倍に収まる。</td>
+          </tr>
+          <tr data-ep="17">
+            <td class="num"><a href="17/">第17回</a></td>
+            <td><a href="17/">ボイロ旅行動画 目的地分析（車載との大逆転劇）</a></td>
+            <td>〜2026年10月末頃（海外年次推移は2019〜2026年）</td>
+            <td>観光と食が主役の旅行動画では大阪・京都・沖縄が急浮上し、小樽（単独1位）の聖地巡礼や岐阜県旅行祭など企画の推進力に加え、海外では在外・長期滞在クリエイターの単独独占も目立つ。</td>
+          </tr>
+          <tr data-ep="16">
+            <td class="num"><a href="16/">第16回</a></td>
+            <td><a href="16/">ボイロ車載主、どこ走ってる？ ～都道府県別ランキング～</a></td>
+            <td>2011年3月〜2026年10月</td>
+            <td>大都市圏の人口と「走ること自体が楽しい場所」が上位に集まりやすく、富士山バイアス修正後も静岡は伊豆半島の快走路で2位を保つ。鹿児島や長野では特定個人の多作投稿も順位を押し上げていた。</td>
+          </tr>
+          <tr data-ep="15">
+            <td class="num"><a href="15/">第15回</a></td>
+            <td><a href="15/">データで追い詰められる彩澄りりせ</a></td>
+            <td>2021年9月〜2026年9月（VOICEPEAK期コホートは2023年1月13日〜）</td>
+            <td>しゅおりり界隈は両刀約4割・単独約6割で、両刀の8割超が3本目までに相方を迎えている。12本目まで単独を貫いた人が以降に追加する確率は約30%と計算される。</td>
+          </tr>
+          <tr data-ep="14">
+            <td class="num"><a href="14/">第14回</a></td>
+            <td><a href="14/">彩澄りりせ誕生祭・りりせ界隈データ大解剖</a></td>
+            <td>〜2026年8月15日（ボイロ2022年〜、ボカロ2025年〜、短尺比較2026年4月15日〜）</td>
+            <td>2026年はSynthesizer Vによる歌動画と実況・解説を軸に1.5倍ペースで拡大中。ショートが入口、ロングが定着を担い、全動画の約4割で彩澄しゅおと共演している。</td>
+          </tr>
+          <tr data-ep="13">
+            <td class="num"><a href="13/">第13回</a></td>
+            <td><a href="13/">ボイロ界隈の投稿者数推移・初投稿者の生態系</a></td>
+            <td>2011年〜2025年</td>
+            <td>新規バブル後の拡大期を終えて高齢化社会に入りつつ、定着層・過去最多の復帰勢・旅行への移動層が下支えしている。ただ直近の新規半減は生態系の危機につながる。</td>
+          </tr>
+          <tr data-ep="12">
+            <td class="num"><a href="12/">第12回</a></td>
+            <td><a href="12/">総合ランキングはボイロ一強？ ~消えたボカロと例のアレ~</a></td>
+            <td>2025年通年（1月1日〜12月31日）および 2026年6月13日23時 24時間ランキング</td>
+            <td>通年再生数ではボカロ・公式アニメ・例のアレも大きいが、ボカロは初動で伸びにくく例のアレはいいねが集まりにくいため24時間ランキングから落ち、空いた枠をボイロが埋めている。</td>
+          </tr>
+          <tr data-ep="11">
+            <td class="num"><a href="11/">第11回</a></td>
+            <td><a href="11/">ボイロ解説の動画尺、本当に短くなっている？～3分短縮化のワケ～</a></td>
+            <td>2024年〜2025年中心（補正前後の推移は2020〜2025年）</td>
+            <td>2024年の急な短縮化は年100本以上投稿する少数（6人）が0〜2分動画を約1,741本出したことによる統計の罠で、除外すると尺は7分前後で安定している。</td>
+          </tr>
+          <tr data-ep="10">
+            <td class="num"><a href="10/">第10回</a></td>
+            <td><a href="10/">視聴者のニーズじゃない。ボイロ車載の動画時間が短縮化した理由</a></td>
+            <td>2020年〜2025年（車載の時間分布KDEは2022〜2025年）</td>
+            <td>車載・旅行の短尺化は視聴者ニーズへの適応ではなく、2022年の再生数低下を受けて長尺制作の採算が合わなくなった投稿者側の省エネ防衛策だった。</td>
+          </tr>
+          <tr data-ep="9">
+            <td class="num"><a href="09/">第9回</a></td>
+            <td><a href="09/">いいね率はジャンルで決まる？ ～ボイロ動画の生態系分析～</a></td>
+            <td>2025年投稿動画（viewCounter &gt; 0、各ビン10本以上）</td>
+            <td>いいね率は再生数が伸びるほど下がるため、ジャンル内の相対位置（上位%）を揃えると、実況・解説（都会型）、キッチン・劇場（町型）、車載・旅行（村型）に分かれる。</td>
+          </tr>
+          <tr data-ep="8">
+            <td class="num"><a href="08/">第8回</a></td>
+            <td><a href="08/">ボイロ車載はニコニコで一番平和なガラパゴスである</a></td>
+            <td>2020〜2025年（分布は2025年）</td>
+            <td>ボイロ全体のジニ係数は0.8強と格差が大きい一方、車載だけは0.6前後と極端に平らで、底辺に埋もれにくい代わりに上にも突き抜けにくい。</td>
+          </tr>
+          <tr data-ep="7">
+            <td class="num"><a href="07/">第7回</a></td>
+            <td><a href="07/">ボイロキッチンが「美味しい」理由～再生数中央値1200の謎～</a></td>
+            <td>2025年中心（動画時間の推移は2020〜2025年）</td>
+            <td>食の普遍性と約4分の短いフォーマットが重なって視聴者の回遊を促し、新人・中堅を含めた中央値1,200再生超につながっている。</td>
+          </tr>
+          <tr data-ep="6">
+            <td class="num"><a href="06/">第6回</a></td>
+            <td><a href="06/">1000再生、難しくなっていませんか？【VOICEROID車載】</a></td>
+            <td>2018年・2022年・2025年（中央値推移は2018〜2025年毎年）</td>
+            <td>今の1000再生（上位3割＝偏差値55）は2018年当時の約4,000再生に相当するため、まず各ジャンル中央値（車載574回）を第一目標に置くほうが現実的である。</td>
+          </tr>
+          <tr data-ep="5">
+            <td class="num"><a href="05/">第5回</a></td>
+            <td><a href="05/">ジャンル別ボイロランキング2025～車載主の小樽組への異常な愛情～</a></td>
+            <td>2025年単年</td>
+            <td>全体TOP5は再生数順と同じ顔ぶれでも、ジャンル別では解説1位ずんだもん・劇場1位琴葉茜へ入れ替わり、車載では有料の小樽組3人がTOP10に並ぶ。</td>
+          </tr>
+          <tr data-ep="4">
+            <td class="num"><a href="04/">第4回</a></td>
+            <td><a href="04/">ボイロ車載主の寿命3年は「長い方」だった！？</a></td>
+            <td>2011年〜2025年（ニコニコ全体比較は2020年〜2025年）</td>
+            <td>全体では1年以内に68.5%が引退し、車載の寿命3年は長い部類に入る。一方、全体再生数が半減する中でもボイロ投稿者数は17.4%減にとどまっている。</td>
+          </tr>
+          <tr data-ep="3">
+            <td class="num"><a href="03/">第3回</a></td>
+            <td><a href="03/">ボイロ（広義）ランキング2025【100万件動画集計】</a></td>
+            <td>2011年〜2025年（15年分）および2025年単年</td>
+            <td>結月ゆかりは2025年も全期間も総合1位を守った一方、界隈全体の再生数はここ4年で半減している。</td>
+          </tr>
+          <tr data-ep="2">
+            <td class="num"><a href="02/">第2回</a></td>
+            <td><a href="02/">ボイロ車載主の寿命3年説を検証する</a></td>
+            <td>2011年〜2025年</td>
+            <td>引退者の6割超が1年未満、3年時点までに92%が引退しており、寿命3年説は実測とも一致する。</td>
+          </tr>
+          <tr data-ep="1">
+            <td class="num"><a href="01/">第1回</a></td>
+            <td><a href="01/">ボイロ車載14年 データで振り返り</a></td>
+            <td>2011年〜2023年（再生数分布・中央値は2018年〜2024年1月21日時点）</td>
+            <td>投稿本数と新規参入は堅調である一方、総再生数と1本あたり再生数は2022年以降減少が続いている。</td>
+          </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
     <footer>
-      ニコニコ動画 ソフトウェアトーク定量分析 補足ページ
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第1回〜第18回）
     </footer>
   </div>
+
+  <script>
+    (() => {
+      const list = document.getElementById('article-list');
+      const cards = Array.from(list.querySelectorAll('.article-card'));
+      const tbody = document.getElementById('quick-table-body');
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const filterBtns = document.querySelectorAll('[data-filter]');
+      const sortBtn = document.getElementById('sort-toggle');
+      let descending = true;
+
+      filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterBtns.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          const cat = btn.dataset.filter;
+          cards.forEach((card) => {
+            card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+          });
+        });
+      });
+
+      sortBtn.addEventListener('click', () => {
+        descending = !descending;
+        sortBtn.textContent = descending ? '第1回から並べる' : '最新（第18回）から並べる';
+        const cmp = (a, b) => {
+          const ea = Number(a.dataset.ep);
+          const eb = Number(b.dataset.ep);
+          return descending ? eb - ea : ea - eb;
+        };
+        [...cards].sort(cmp).forEach((card) => list.appendChild(card));
+        [...rows].sort(cmp).forEach((row) => tbody.appendChild(row));
+      });
+    })();
+  </script>
 </body>
 </html>

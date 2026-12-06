@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証（2025年ソフトウェアトーク 149,823件）</title>
-  <meta name="description" content="動画本編ではテンポ優先で省略した「毎回時刻を固定する効果」「初投稿・深夜帯・ランキング効果・1月vs12月投稿差の詳細検証」「全6ジャンル版グラフと検定結果」をまとめた補足ページです。" />
+  <meta name="description" content="動画本編ではテンポ優先で省略した「毎回時刻を固定する効果」「初投稿・深夜帯・ランキング効果・平日土日別の詳細検証」「全6ジャンル版グラフと検定結果」をまとめた補足ページです。" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -285,6 +285,39 @@
       margin: 12px 0;
     }
 
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .top-nav a,
+    .ep-pager a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-nav a:hover,
+    .ep-pager a:hover { text-decoration: underline; }
+
+    .ep-pager {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 0.92rem;
+    }
+
     footer {
       text-align: center;
       color: var(--muted);
@@ -322,11 +355,16 @@
 </head>
 <body>
   <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../17/">← 第17回へ</a> ｜ <span style="color:var(--muted);">第18回（最新） →</span></span>
+    </nav>
+
     <header class="hero">
-      <div class="badge">ニコニコ動画「いいね！」お礼・補足ページ</div>
+      <div class="badge">第18回・投稿タイミング検証（補足ページ）</div>
       <h1>全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証</h1>
       <p class="lead">
-        ご視聴といいねありがとうございます。動画本編では3ジャンルに絞りましたが、省いた解説・劇場・旅行でも同じ偏りが起きていました。ただ、「同じ投稿者なら何時に出してもほぼ1.00倍」と聞いても、毎回時刻を固定する効果や初投稿の新着競争、ランキングの影響までは言い切れないのではないか、という疑問は残ります。見落とされやすいその論点まで、全6ジャンル分の図とデータで確かめました。（※各グラフはタップで拡大できます）
+        動画本編では3ジャンルに絞りましたが、省いた解説・劇場・旅行でも同じ偏りが起きていました。ただ、「同じ投稿者なら何時に出してもほぼ1.00倍」と聞いても、毎回時刻を固定する効果や初投稿の新着競争、ランキングの影響までは言い切れないのではないか、という疑問は残ります。見落とされやすいその論点まで、全6ジャンル分の図とデータで確かめました。
       </p>
     </header>
 
@@ -336,7 +374,7 @@
         <li><a href="#all6">全6ジャンル版ヒートマップ（動画省略分を含む）</a></li>
         <li><a href="#qa">詳しい検証（時刻固定・初投稿・平日土日・ランキング）</a></li>
         <li><a href="#tiers">動画未公開：実力4階層「11時突出・19時凹み」の正体</a></li>
-        <li><a href="#ref">参考：動画本編データ・集計定義（折りたたみ）</a></li>
+        <li><a href="#ref">参考：集計の前提条件・動画本編データ</a></li>
       </ol>
     </nav>
 
@@ -611,8 +649,13 @@
       </details>
     </section>
 
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../17/">← 第17回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div style="color:var(--muted);">第18回（最新） →</div>
+    </nav>
+
     <footer>
-      <p style="margin:0 0 8px;"><a href="../" style="color:var(--accent); text-decoration:none; font-weight:600;">← 補足記事一覧へ</a></p>
       2025年ニコニコ動画 ソフトウェアトーク定量分析補足ページ（集計対象：149,823件 / 10,609人）
     </footer>
   </div>
@@ -621,27 +664,6 @@
     <img id="lightbox-img" src="" alt="" />
   </div>
 
-  <script>
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightbox-img');
-    document.querySelectorAll('figure img').forEach((img) => {
-      img.addEventListener('click', () => {
-        lightboxImg.src = img.src;
-        lightboxImg.alt = img.alt;
-        lightbox.classList.add('active');
-        lightbox.setAttribute('aria-hidden', 'false');
-      });
-    });
-    lightbox.addEventListener('click', () => {
-      lightbox.classList.remove('active');
-      lightbox.setAttribute('aria-hidden', 'true');
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        lightbox.classList.remove('active');
-        lightbox.setAttribute('aria-hidden', 'true');
-      }
-    });
-  </script>
+  <script src="../assets/lightbox.js"></script>
 </body>
 </html>

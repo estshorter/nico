@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第9回：いいね率はジャンルで決まる？ ～ボイロ動画の生態系分析～ | ニコニコ動画 定量分析</title>
+  <meta name="description" content="いいね率は再生数が伸びるほど下がるため、ジャンル内の相対位置（上位%）を揃えると、実況・解説（都会型）、キッチン・劇場（町型）、車載・旅行（村型）に分かれる。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../08/">← 第8回へ</a> ｜ <a href="../10/">第10回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第9回・いいね率生態系</div>
+      <h1>いいね率はジャンルで決まる？ ～ボイロ動画の生態系分析～</h1>
+      <p class="lead">「いいね率は5〜7%あれば上出来」という解説動画の感覚は、そのまま車載やキッチンにも当てはまるのだろうか。再生数とジャンル内順位（上位％）を切り分けて測ると、界隈が3つの生態系に分かれて見えた。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">再生数とジャンル内順位で変わるいいね率</a></li>
+        <li><a href="#charts">いいね率の再生数別・パーセンタイル別図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 再生数とジャンル内順位で変わるいいね率</h2>
+      <p>ソフトウェアトーク全体で測ると、再生数が伸びるほど「いいね率（いいね数÷再生数）」は右肩下がりに落ちていく。しかもジャンルごとに再生数の平均水準が違うため、絶対再生数だけで比べるのは不公平になりやすい。そこで各ジャンル内の「上位何％に位置するか」へ軸を揃えた。</p>
+      <p>相対順位を揃えても、界隈は3つの生態系にはっきり分かれた。検索経由の一見さんが多く厳しい目で見られやすい実況（中央値7.50%）と解説（6.20%）は低いいね率の「都会型」。投稿者が視聴者にも回り制作の苦労が分かる者同士で応援し合う全員参加型の車載（11.86%）と旅行（11.88%）は高いいね率の「村型」。その間にキッチン（10.06%）と劇場（9.61%）の「町型」が位置する。</p>
+      <p>ただし、総合ランキングに入る数万再生の領域まで跳ねると、どのジャンルも外部の一見さんに飲み込まれて4〜7%帯へ下がり、一様に「都会化」する。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2025年投稿動画（viewCounter &gt; 0、各ビン10本以上））</strong>
+        いいね率は再生数が伸びるほど下がるため、ジャンル内の相対位置（上位%）を揃えると、実況・解説（都会型）、キッチン・劇場（町型）、車載・旅行（村型）に分かれる。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. いいね率の再生数別・パーセンタイル別図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/like_ratio_software_talk_pure.png" alt="ソフトウェアトーク全体の再生数別いいね率" loading="lazy" />
+        <figcaption>再生数が大きくなるほど、いいね率の中央値と四分位範囲が低下するトレードオフ関係。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/median_trends_comparison.png" alt="ジャンル別 再生数軸のいいね率中央値" loading="lazy" />
+        <figcaption>同じ500〜1,000再生帯でも車載・キッチン（11%台）と解説（5%台）に倍近い開きがある。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/median_trends_comparison_percentile.png" alt="ジャンル別 相対順位（上位%）軸のいいね率中央値" loading="lazy" />
+        <figcaption>各ジャンルの実力帯を揃えても、村型（車載・旅行）・町型（キッチン・劇場）・都会型（実況・解説）の3層は保たれる。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>全動画中央値（上位50%時点のいいね率）</th><td>旅行 11.88% ／ 車載 11.86% ／ キッチン 10.06% ／ 劇場 9.61% ／ 全体 7.80% ／ 実況 7.50% ／ 解説 6.20%</td></tr>
+            <tr><th>500〜1,000再生帯の中央値（17,349本）</th><td>車載 11.88% ／ キッチン 11.48% ／ 旅行 11.00% ／ 劇場 10.02% ／ 全体 8.33% ／ 実況 7.38% ／ 解説 5.16%</td></tr>
+            <tr><th>低再生帯（100〜500再生）</th><td>車載・旅行 約12〜14% ／ キッチン・劇場 約11〜13% ／ 実況 約8% ／ 解説 約5〜8%</td></tr>
+            <tr><th>数万再生帯（ランキング圏）</th><td>全ジャンルとも外部流入により約4〜7%帯へ低下</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2025年投稿動画（viewCounter &gt; 0、各ビン10本以上）</li>
+          <li><strong>対象規模</strong>：6ジャンル＋全体（500〜1,000再生帯の確認母数：17,349本）</li>
+          <li><strong>対象条件</strong>：2025年投稿動画（<code>viewCounter &gt; 0</code>、歌唱系除外）。各グラフのビンは件数10本以上のみ描画。</li>
+          <li><strong>集計単位</strong>：いいね率は各動画の <code>いいね数 ÷ 再生数</code>。相対順位軸では各ジャンル内の再生数パーセンタイルを使用。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../08/">← 第8回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../10/">第10回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第9回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

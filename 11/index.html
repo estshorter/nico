@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第11回：ボイロ解説の動画尺、本当に短くなっている？～3分短縮化のワケ～ | ニコニコ動画 定量分析</title>
+  <meta name="description" content="2024年の急な短縮化は年100本以上投稿する少数（6人）が0〜2分動画を約1,741本出したことによる統計の罠で、除外すると尺は7分前後で安定している。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../10/">← 第10回へ</a> ｜ <a href="../12/">第12回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第11回・統計の罠</div>
+      <h1>ボイロ解説の動画尺、本当に短くなっている？～3分短縮化のワケ～</h1>
+      <p class="lead">第10回の年次グラフで、ボイロ解説だけは2024年に4.9分へ急落し、2025年に6.9分へ跳ね返っていた。わずか1年で解説動画の流行がそこまで激変したのか。0〜2分の短尺動画を取り出して投稿者別に割り直した。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">2024年だけ解説の尺が短く見えた理由</a></li>
+        <li><a href="#charts">短尺スパイクと外れ値補正の図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 2024年だけ解説の尺が短く見えた理由</h2>
+      <p>2024年のボイロ解説における0〜2分動画2,503本の内訳を調べると、界隈全体の変化ではなかった。年間100本以上投稿するわずか6人（動画内では「10人以下」）だけで1,741本、全体の約7割を占めていた（最多の1人で468本）。翌2025年にはこの層が3人・440本へ減り、見かけの中央値も元に戻ったにすぎない。</p>
+      <p>しかも0〜2分の短尺動画は2024年の解説投稿数の30.5%を占めながら、獲得できた総再生数シェアは4.6%（動画内表現「5%以下」）にとどまった。残り95%以上の再生数は2分を超える丁寧な解説動画が集めている。</p>
+      <p>年間100本以上投稿する外れ値アカウントを除いて2020〜2025年の中央値を引き直すと、2020年の約8.0分から2021年の約7.0分へ約50秒短くなった後は、2025年まで6.8〜7.1分で横ばいだった。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2024年〜2025年中心（補正前後の推移は2020〜2025年））</strong>
+        2024年の急な短縮化は年100本以上投稿する少数（6人）が0〜2分動画を約1,741本出したことによる統計の罠で、除外すると尺は7分前後で安定している。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. 短尺スパイクと外れ値補正の図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/explanation_length_histogram_video_ver.png" alt="ボイロ解説の動画時間分布（2024 vs 2025年）" loading="lazy" />
+        <figcaption>2024年にだけ0〜2分の領域に異常なスパイクが立っている。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/explanation_0to2m_comparison_2024_2025_grouped.png" alt="0〜2分解説動画の内訳（年100本以上投稿者 vs その他）" loading="lazy" />
+        <figcaption>2024年の2,503本のうち1,741本を年100本以上の6人が投稿していた。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/explanation_short_share_2024.png" alt="2024年 0〜2分動画の投稿数シェアと総再生数シェア" loading="lazy" />
+        <figcaption>本数では30.5%を占めたが、再生数の取り分は4.6%にとどまった。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/explanation_length_correction.png" alt="年100本以上投稿者除外前後の動画時間中央値推移" loading="lazy" />
+        <figcaption>外れ値を外すと2024年の谷は消え、2021年以降は7分前後で安定している。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>0〜2分解説動画の本数</th><td>2023年 2,501本 ／ 2024年 2,503本 ／ 2025年 1,070本</td></tr>
+            <tr><th>2024年の多作投稿者占有</th><td>年100本以上投稿の6人（動画「10人以下」）で1,741本（約7割、最多468本）。2025年は3人・440本</td></tr>
+            <tr><th>2024年 0〜2分動画シェア</th><td>投稿数 30.5% ／ 総再生数 4.6%（動画「5%以下」；2分超が95%超）</td></tr>
+            <tr><th>外れ値除外後の尺中央値</th><td>2020年 約8.0分 → 2021年 約7.0分（約50秒短縮）→ 2022〜2025年 6.8〜7.1分で横ばい</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2024年〜2025年中心（補正前後の推移は2020〜2025年）</li>
+          <li><strong>対象規模</strong>：ボイロ解説カテゴリ 0〜2分動画（2023年 2,501本 / 2024年 2,503本 / 2025年 1,070本）</li>
+          <li><strong>対象定義</strong>：解説カテゴリ（合成音声名＋解説タグ群）のうち、再生時間120秒以下の動画を0〜2分帯として抽出。</li>
+          <li><strong>表記の注記</strong>：個人特定を避けるため、動画内では年100本以上投稿者を「10人以下」、再生数シェア4.6%を「5%以下」と丸めて表現した。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../10/">← 第10回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../12/">第12回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第11回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

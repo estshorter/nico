@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第15回：データで追い詰められる彩澄りりせ | ニコニコ動画 定量分析</title>
+  <meta name="description" content="しゅおりり界隈は両刀約4割・単独約6割で、両刀の8割超が3本目までに相方を迎えている。12本目まで単独を貫いた人が以降に追加する確率は約30%と計算される。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../14/">← 第14回へ</a> ｜ <a href="../16/">第16回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第15回・しゅおりり生態系</div>
+      <h1>データで追い詰められる彩澄りりせ</h1>
+      <p class="lead">第14回で「彩澄りりせ動画の約4割にしゅおが出ている」と判明した。では、りりせとしゅおの両方を持っている投稿者は何本目で2人目を迎え入れたのか。シリーズ13本目に当たる本回で、条件付き確率を計算した。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">両刀4割・単独6割の棲み分けと買い足し確率</a></li>
+        <li><a href="#charts">投稿者構成と両刀化タイミングの図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 両刀4割・単独6割の棲み分けと買い足し確率</h2>
+      <p>彩澄姉妹の投稿者624名を分類すると、両方を使う「両刀」が266名（42.6%）、りりせ単独が193名（30.9%）、しゅお単独が165名（26.4%）だった。ジャンルで見ると旅行・車載ではりりせが選ばれやすく、キッチンでは本数ベースで91.0%（約9割）をしゅおが占める棲み分けがある。</p>
+      <p>両刀投稿者が2人目を迎えたタイミングを調べると、過半数（55.3%）が1本目から同時に2人を出していた。2本目（20%）と3本目（5%）を合わせると、両刀の8割超（80.8%）が3本目までに、90%が7本目までに2人目を導入している。</p>
+      <p>では12本目まで単独で続けた投稿者が、13本目以降に相方を買い足す見込みはどれほどあるのか。両刀全体で見れば13本目以降に買い足す割合は6%だが、すでに12本目まで単独で到達した投稿者を分母に取って条件付き確率を求めると、約30%（4人に1人以上）は追加する一方、残り70%は専属を貫く結果になった。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2021年9月〜2026年9月（VOICEPEAK期コホートは2023年1月13日〜））</strong>
+        しゅおりり界隈は両刀約4割・単独約6割で、両刀の8割超が3本目までに相方を迎えている。12本目まで単独を貫いた人が以降に追加する確率は約30%と計算される。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. 投稿者構成と両刀化タイミングの図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/1_asumi_user_types.png" alt="彩澄姉妹界隈の投稿者タイプ構成（624名）" loading="lazy" />
+        <figcaption>しゅおりり両刀が42.6%（動画「約4割」）、りり専30.9%・しゅお専26.4%（合計「約6割」）。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/2_asumi_genre_share.png" alt="ジャンル別の姉妹シェア比較" loading="lazy" />
+        <figcaption>キッチンはしゅおが91.0%を占め、車載・旅行ではりりせ側が優位に立つ。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/3_asumi_dual_timing.png" alt="両刀投稿者が2人目を初登場させた投稿本数" loading="lazy" />
+        <figcaption>1本目同時デビューが55.3%で、3本目までに累計80.8%、7本目までに90%が両刀化している。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/4_asumi_calc_formula.png" alt="12本目まで単独の投稿者が今後買い足す確率の計算" loading="lazy" />
+        <figcaption>12本目まで単独に絞った条件付き確率は30%（4人に1人以上）、買い足さない側が70%。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>投稿者タイプ（624名）</th><td>両刀 266名 (42.6%) ／ りり専 193名 (30.9%) ／ しゅお専 165名 (26.4%)</td></tr>
+            <tr><th>キッチン動画シェア</th><td>彩澄しゅお 91.0%（動画「9割」）vs 彩澄りりせ 9.0%</td></tr>
+            <tr><th>両刀化のタイミング（両刀分母）</th><td>1本目 55% (55.3%) ／ 2本目 20% ／ 3本目 5% → 3本目累計 80%超 (80.8%) ／ 7本目累計 90% ／ 13本目以降 6%</td></tr>
+            <tr><th>12本目まで単独到達者からの追加確率</th><td>約30%が以降に買い足す、残り70%は単独を貫く</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2021年9月〜2026年9月（VOICEPEAK期コホートは2023年1月13日〜）</li>
+          <li><strong>対象規模</strong>：タグ部分一致「彩澄 OR しゅおりり」 7,289件・投稿者 624名</li>
+          <li><strong>対象条件</strong>：タグ部分一致「彩澄 OR しゅおりり」、2021年9月〜2026年9月（VOICEPEAK期コホートは2023年1月13日以降・605名）。</li>
+          <li><strong>定義</strong>：シリーズ13本目に当たり、12本目まで単独で投稿を続けた投稿者が13本目以降に相方を迎え入れる条件付き確率を算出（第四回しゅおりり投稿祭参加作品）。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../14/">← 第14回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../16/">第16回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第15回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第13回：ボイロ界隈の投稿者数推移・初投稿者の生態系 | ニコニコ動画 定量分析</title>
+  <meta name="description" content="新規バブル後の拡大期を終えて高齢化社会に入りつつ、定着層・過去最多の復帰勢・旅行への移動層が下支えしている。ただ直近の新規半減は生態系の危機につながる。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../12/">← 第12回へ</a> ｜ <a href="../14/">第14回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第13回・投稿者生態系</div>
+      <h1>ボイロ界隈の投稿者数推移・初投稿者の生態系</h1>
+      <p class="lead">ボイロ全体の年間投稿者数は2022年の12,482人を頂点に減り、2025年は9,458人まで落ちた。そのまま衰退しているようにも見えるが、新規・継続・復帰・ジャンル移動へ分解すると、界隈を支える別の循環が見えてくる。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">縮小の中で働く循環と新規半減の課題</a></li>
+        <li><a href="#charts">投稿者構成・復帰・ジャンル移動の図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 縮小の中で働く循環と新規半減の課題</h2>
+      <p>2022年のずんだもんバブルでは6,208人の新規参入があったものの、3年間で8割が離脱して2025年に残ったのは約1,200人（1,262人・20.3%）だった。全引退者の約9割が最初の3年で抜けるため、3年を越えた定着層と、近年増え続ける復帰勢（2025年1,347人、うち約4人に1人がVOICEVOX利用）が現在の規模を支えている。</p>
+      <p>ジャンル間の移動も界隈の新陳代謝を助けていた。2018年頃に車載へ、2020年のコロナ禍にはキッチンへ（新規が前年3倍超）流入したベテラン層が、2022年以降は全ジャンルで唯一右肩上がりの旅行ジャンル（他ジャンルからの参入が前年約4倍）へ移っている。</p>
+      <p>懸念は新規参入の細りにある。直近の年間新規投稿者は2,996人（約3,000人）と2022年の半分以下へ減っており、解説（新規率46.5%だが1年で8割離脱）だけでは減少分を補いきれない。初投稿動画祭や視聴者の応援が界隈の寿命を延ばす支えになる。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2011年〜2025年）</strong>
+        新規バブル後の拡大期を終えて高齢化社会に入りつつ、定着層・過去最多の復帰勢・旅行への移動層が下支えしている。ただ直近の新規半減は生態系の危機につながる。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. 投稿者構成・復帰・ジャンル移動の図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/1_overall_total_posters.png" alt="ソフトウェアトーク全体の年間投稿者数推移" loading="lazy" />
+        <figcaption>2022年（12,482人）をピークに緩やかに減少しているが、2020年（8,459人）より多い9,458人を保っている。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/2_group_trend.png" alt="新規・継続・復帰別の投稿者数推移" loading="lazy" />
+        <figcaption>新規投稿者が2022年の半数以下へ減る一方、継続層と復帰勢が全体を下支えしている。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/3_cohort_survival.png" alt="2022年新規投稿者の3年間追跡" loading="lazy" />
+        <figcaption>6,208人から1年後41.7%、2年後26.6%、3年後20.3%（1,262人）まで減少した。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/4_returned_trend.png" alt="復帰投稿者数の推移と使用ソフト" loading="lazy" />
+        <figcaption>復帰者は2020年793人→2025年1,347人と増加傾向にあり、約4人に1人がVOICEVOXを使っている。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/5_car_new_trend.png" alt="車載の新規投稿者推移" loading="lazy" />
+        <figcaption>2018年頃にブームの山を作り、2022年前後に新規が減少した。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/6_explanation_stack.png" alt="解説ジャンルの投稿者内訳" loading="lazy" />
+        <figcaption>新規流入は最多（2025年新規率46.5%）だが定着せず、1年で8割が消える回転型。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/7_kitchen_bar.png" alt="キッチンジャンルの新規・他ジャンル流入" loading="lazy" />
+        <figcaption>2020年のコロナ禍に新規が前年の3倍以上（108→363人）へ跳ねた。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/8_travel_trend.png" alt="旅行ジャンルの投稿者推移" loading="lazy" />
+        <figcaption>2022年以降も右肩上がりを続け、他ジャンルからの流入が前年の約4倍に伸びた。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/9_newcomer_genre_share.png" alt="完全新規投稿者の初投稿ジャンル割合" loading="lazy" />
+        <figcaption>2017年時点では74.3%と約4分の3が実況を選んでいた。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>全体投稿者数</th><td>2020年 8,459人 → 2022年 12,482人（うち新規6,208人）→ 2025年 9,458人</td></tr>
+            <tr><th>2022年新規組の残存率</th><td>2023年 41.7% (2,588人) → 2024年 26.6% (1,652人) → 2025年 20.3% (1,262人)</td></tr>
+            <tr><th>3年以内の離脱割合</th><td>全引退者の約9割</td></tr>
+            <tr><th>復帰者数（VOICEVOX率）</th><td>2020年 793人 → 2022年 1,069人 → 2025年 1,347人（直近の約4人に1人＝約25%がVOICEVOX）</td></tr>
+            <tr><th>旅行ジャンル総投稿者数</th><td>2020年 311人 → 2022年 744人 → 2025年 1,049人</td></tr>
+            <tr><th>直近の完全新規数</th><td>約3,000人（2025年 2,996人）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2011年〜2025年</li>
+          <li><strong>対象規模</strong>：ソフトウェアトーク全体（歌唱系除外、2022年 12,482人 / 2025年 9,458人）</li>
+          <li><strong>対象条件</strong>：ソフトウェアトーク関連タグ群から歌唱・音楽系タグを除外（<code>userId != 0</code>、2011〜2025年）。</li>
+          <li><strong>ジャンル区分</strong>：全体に加え、実況プレイ・劇場・解説・キッチン・車載・旅行の6タグで推移を追跡。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../12/">← 第12回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../14/">第14回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第13回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

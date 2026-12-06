@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第1回：ボイロ車載14年 データで振り返り | ニコニコ動画 定量分析</title>
+  <meta name="description" content="投稿本数と新規参入は堅調である一方、総再生数と1本あたり再生数は2022年以降減少が続いている。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><span style="color:var(--muted);">← 第1回（最初）</span> ｜ <a href="../02/">第2回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第1回・車載年次推移</div>
+      <h1>ボイロ車載14年 データで振り返り</h1>
+      <p class="lead">ボイロ車載タグの投稿本数だけを追えば、界隈は堅調に見える。ところが同じ期間で総再生数と1本あたりの中央値を並べると、2022年を境に逆向きの動きが始まっていた。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">投稿本数の堅調さと再生数の下落</a></li>
+        <li><a href="#charts">年次推移と再生数分布の図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 投稿本数の堅調さと再生数の下落</h2>
+      <p>2024年1月21日にスナップショット検索API v2で集計した範囲では、2023年のボイロ車載動画は5,896本（約90分に1本）に上り、新規投稿者も316人（約28時間に1人）加わっていた。作り手の参入自体は衰えていない。</p>
+      <p>では、視聴者の再生数も同じように維持されているのか。年別の総再生数を追うと、2018年の1,327万回を天井に2021年までは同水準を保っていたものの、2022年から減少へ転じ、2023年は686万回まで落ち込んでいる。1動画あたりの中央値も2022年の847回から2023年は566回、2024年1月時点では374回へ切り下がった。</p>
+      <p>同時期のボイロキッチンタグは車載の3〜4倍規模の再生数を維持していた。車載単体で再生数が底打ちする材料が見当たらない以上、キッチンなど別ジャンルからの流入導線や、YouTubeでのバイク解説・レビュー展開といった打開策が現実的な選択肢になる。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2011年〜2023年（再生数分布・中央値は2018年〜2024年1月21日時点））</strong>
+        投稿本数と新規参入は堅調である一方、総再生数と1本あたり再生数は2022年以降減少が続いている。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. 年次推移と再生数分布の図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/onboard_annual-both.png" alt="ボイロ車載の年間投稿数と総再生数" loading="lazy" />
+        <figcaption>投稿数と累計再生数の推移。2022年以降、投稿本数は高水準を保つ一方で総再生数が減少している。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/onboard_annual-newcommer.png" alt="ボイロ車載の新規投稿者数推移" loading="lazy" />
+        <figcaption>年別の新規参入者数。2023年も316人が新たに加わり、参入ペースは落ちていない。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/onboard_annual-distribution.png" alt="ボイロ車載の再生数分布（2018〜2024年）" loading="lazy" />
+        <figcaption>1動画あたり再生数の中央値と上位10%ラインの推移。2022年以降、分布全体が下方へ移動している。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/kitchen_annual-both.png" alt="参考比較：ボイロキッチンの年間投稿数と総再生数" loading="lazy" />
+        <figcaption>同時期のボイロキッチンは車載の3〜4倍規模の再生数を維持している。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>2023年 年間投稿数</th><td>5,896件（約90分に1本）</td></tr>
+            <tr><th>2023年 新規投稿者数</th><td>316人（約28時間に1人）</td></tr>
+            <tr><th>総再生数のピーク（2018年）</th><td>1,327万回（2021年まで同水準を維持）</td></tr>
+            <tr><th>総再生数（2023年）</th><td>686万回</td></tr>
+            <tr><th>1動画あたり再生数中央値</th><td>2022年 847回 → 2023年 566回 → 2024年1月 374回</td></tr>
+            <tr><th>上位10%ラインの推移</th><td>2020年 4,987 → 2021年 5,039 → 2022年 3,508 → 2023年 2,458 → 2024年1月 1,453回</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2011年〜2023年（再生数分布・中央値は2018年〜2024年1月21日時点）</li>
+          <li><strong>対象規模</strong>：ボイロ車載関連タグ群（ボイロ旅行タグ除外、2023年：5,896本・新規投稿者316人）</li>
+          <li><strong>取得元・基準日</strong>：ニコニコ動画 スナップショット検索API v2（2024年1月21日時点）</li>
+          <li><strong>タグ条件</strong>：<code>VOICEPEAK車載</code>・<code>VOICEROID車載</code> 等の合成音声名＋車載、および主要キャラクター名＋車載のOR検索。「ボイロ旅行」タグは除外。</li>
+          <li><strong>集計注記</strong>：2011年以前は0件。シリーズ初投稿回であり、通算母数は動画本編内で非提示（年次集計値のみ使用）。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><span style="color:var(--muted);">← 第1回（最初）</span></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../02/">第2回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第1回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

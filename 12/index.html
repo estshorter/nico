@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第12回：総合ランキングはボイロ一強？ ~消えたボカロと例のアレ~ | ニコニコ動画 定量分析</title>
+  <meta name="description" content="通年再生数ではボカロ・公式アニメ・例のアレも大きいが、ボカロは初動で伸びにくく例のアレはいいねが集まりにくいため24時間ランキングから落ち、空いた枠をボイロが埋めている。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../11/">← 第11回へ</a> ｜ <a href="../13/">第13回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第12回・ランキング構造分析</div>
+      <h1>総合ランキングはボイロ一強？ ~消えたボカロと例のアレ~</h1>
+      <p class="lead">ニコニコの24時間総合ランキングを眺めると、画面がボイロとゆっくりに埋め尽くされて見える。しかし2025年通年の総再生数をニコニコ全投稿102万本から集計すると、ランキングの顔ぶれとは大きく違う勢力図が現れた。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">通年シェアと24時間ランキングの落差</a></li>
+        <li><a href="#charts">ジャンル別シェア比較の図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 通年シェアと24時間ランキングの落差</h2>
+      <p>2025年通年の再生数シェアを調べると、ボイロ（広義、22.8%）が首位である一方、VOCALOID（14.5%）、公式アニメ（12.3%）、例のアレ（11.7%）もそれぞれ1割強を占めていた。ところが24時間総合ランキング上位100件ではボイロ46%・ゆっくり19%が枠を埋め、ボカロは1.0%（1件）、例のアレは5.0%（5件）まで消えてしまう。</p>
+      <p>両者がランキングから落ちる理由は別々だった。ボカロは制作コストが高く単発投稿が多いため24時間以内の瞬間初速で不利になり、時間をかけてリピートされる再生がランキングに反映されにくい。例のアレは再生されるものの視聴者がいいねやマイリストを押しにくく、通年いいねシェアでも再生11.7%に対し7.0%へ沈む。</p>
+      <p>その空いた枠を取れるのがボイロだった。全ジャンルに適用できる表現形式であり、投稿頻度の高い実況とキャラの語りかけによっていいねが集まりやすい（ニコニコ全体のいいねの42.0%を獲得）点が、ランキング計算の仕様と噛み合っている。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2025年通年（1月1日〜12月31日）および 2026年6月13日23時 24時間ランキング）</strong>
+        通年再生数ではボカロ・公式アニメ・例のアレも大きいが、ボカロは初動で伸びにくく例のアレはいいねが集まりにくいため24時間ランキングから落ち、空いた枠をボイロが埋めている。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. ジャンル別シェア比較の図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/genre_views_share_bar_top5.png" alt="2025年通年 ニコニコ動画ジャンル別再生数シェア TOP5" loading="lazy" />
+        <figcaption>ボイロ22.8%に次いでVOCALOID 14.5%・公式アニメ12.3%・例のアレ11.7%・ゆっくり8.6%が続く。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/ranking_share_bar_top5.png" alt="2026年6月13日 24時間総合ランキング上位100件シェア" loading="lazy" />
+        <figcaption>ボイロ46%とゆっくり19%で65%を占め、ランキング上は一強に見える。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/vocaloid_reonare_drop_comparison.png" alt="通年再生シェアと24時間ランキングシェアの落差" loading="lazy" />
+        <figcaption>VOCALOID（14.5%→1.0%）と例のアレ（11.7%→5.0%）の大幅な低下。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/voiceroid_subgenre_share_comparison.png" alt="ボイロ内サブジャンル 通年再生 vs ランキング比率" loading="lazy" />
+        <figcaption>実況（55.9%→41.3%）だけでなく、解説（11.1%→19.6%）のランクイン効率が高い。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/genre_likes_share_bar.png" alt="2025年通年 ジャンル別いいね数シェア" loading="lazy" />
+        <figcaption>投稿数14.4%のボイロがニコニコ全いいねの42.0%（約1,891万回）を集めている。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>2025年全投稿規模</th><td>1,027,436本 ／ 総再生 1,264,075,495回 ／ 総いいね 45,018,852回（うちボイロ 147,971本）</td></tr>
+            <tr><th>通年再生数シェア</th><td>ボイロ 22.8% ／ VOCALOID 14.5% ／ 公式アニメ 12.3% ／ 例のアレ 11.7% ／ ゆっくり 8.6%</td></tr>
+            <tr><th>24時間ランキング上位100件</th><td>ボイロ 46% ／ ゆっくり 19% ／ 公式アニメ 12% ／ biim 5% ／ 例のアレ 5% ／ VOCALOID 1.0%</td></tr>
+            <tr><th>通年いいね数シェア</th><td>ボイロ 42.0%（18,908,639回）／ VOCALOID 11.3% ／ ゆっくり 10.5% ／ 例のアレ 7.0% ／ 公式アニメ 5.2%</td></tr>
+            <tr><th>ボイロ内サブジャンル（通年→ランキング）</th><td>実況 55.9%→41.3% ／ 劇場 20.1%→17.4% ／ 解説 11.1%→19.6%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2025年通年（1月1日〜12月31日）および 2026年6月13日23時 24時間ランキング</li>
+          <li><strong>対象規模</strong>：2025年全動画 1,027,436本（総再生12.6億回・総いいね4,501万回）／ ランキング上位100件</li>
+          <li><strong>分類ルール</strong>：複数ジャンルに該当する動画は重複カウント（「ボイロ」はソフトウェアトーク全体で歌唱系除外）。</li>
+          <li><strong>注記</strong>：ランキング集計は2026年6月13日23時時点の上位100件による結果（同日10時時点の暫定集計では例のアレが6%だったため、動画本編音声の一部に「6%」の発話が残っている）。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../11/">← 第11回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../13/">第13回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第12回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

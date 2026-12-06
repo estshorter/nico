@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第10回：視聴者のニーズじゃない。ボイロ車載の動画時間が短縮化した理由 | ニコニコ動画 定量分析</title>
+  <meta name="description" content="車載・旅行の短尺化は視聴者ニーズへの適応ではなく、2022年の再生数低下を受けて長尺制作の採算が合わなくなった投稿者側の省エネ防衛策だった。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../09/">← 第9回へ</a> ｜ <a href="../11/">第11回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第10回・車載短尺化の要因</div>
+      <h1>視聴者のニーズじゃない。ボイロ車載の動画時間が短縮化した理由</h1>
+      <p class="lead">ボイロ車載の尺は2020年の10分台から2025年の8.3分へ短くなった。「今はタイパの時代だから視聴者が短い動画を求めている」と片づけることもできる。ただ、上位層と下位層に分けて見直すと別の事情が浮かび上がる。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">短尺化は視聴者要望か、作り手の防衛策か</a></li>
+        <li><a href="#charts">動画時間と再生数推移の図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 短尺化は視聴者要望か、作り手の防衛策か</h2>
+      <p>2020〜2025年の動画時間中央値を追うと、実況（10〜11分）やキッチン（3〜4分）がほぼ横ばいなのに対し、車載（10分台→8.3分）と旅行（10.9分→8.0分）だけが短くなっていた。もし視聴者が本当に短尺を求めているなら、伸びている動画ほど短いはずである。</p>
+      <p>ところが、年ごとの上位層（上位0〜20%）と下位層（80〜100%）を比べると、どの年でも上位層の方が9.5〜13分台と長く、下位層の方が短い構図は変わっていない。その上でグラフ全体が年々下方へ沈んでおり、2022年に多くのジャンルで1,000再生の壁を割った環境悪化に対して、投稿者が省エネ制作へ切り替えた姿が見える。</p>
+      <p>これに「車載シーンのカット」という手法と、2023年開始の「シンプル車載動画投稿祭（3分以内）」が重なった。短くても受け入れられると広まった結果、「祭」タグを除いた通常投稿でも2023年以降に3分付近の新しい山が形成されている。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2020年〜2025年（車載の時間分布KDEは2022〜2025年））</strong>
+        車載・旅行の短尺化は視聴者ニーズへの適応ではなく、2022年の再生数低下を受けて長尺制作の採算が合わなくなった投稿者側の省エネ防衛策だった。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. 動画時間と再生数推移の図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/video_length_history_graph.png" alt="2020〜2025年 ジャンル別動画時間中央値の推移" loading="lazy" />
+        <figcaption>車載と旅行が短縮する一方、解説のみ2024年4.9分→2025年6.9分へ急上昇している（第11回の主題）。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/video_view_history_graph.png" alt="2020〜2025年 ジャンル別再生数中央値の推移" loading="lazy" />
+        <figcaption>2022年前後にキッチン以外が1,000再生を割り込み、労力対効果が悪化した。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/length_distribution_history_combined_linear_30m_no_simple.png" alt="ボイロ車載の動画時間分布（「祭」タグ除外・2022〜2025年）" loading="lazy" />
+        <figcaption>2022年は10分付近の単峰だったが、2023年以降は投稿祭以外でも3分付近に山ができた。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/length_trends_onboard.png" alt="ボイロ車載 立ち位置別の動画時間中央値" loading="lazy" />
+        <figcaption>各年とも上位層ほど動画が長く、全体が一律に下方へシフトしている。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>動画時間中央値の変化（2020→2025年）</th><td>車載 約10.4〜10.7分 → 約8.3分 ／ 旅行 約10.9分 → 約8.0分 ／ 解説 24年4.9分 → 25年6.9分</td></tr>
+            <tr><th>シンプル車載動画投稿祭</th><td>2023年開始、レギュレーション3分以内</td></tr>
+            <tr><th>「祭」除外分布の変化</th><td>2022年 10分付近の単峰 → 2023〜2025年 3分付近に第二の山が形成</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2020年〜2025年（車載の時間分布KDEは2022〜2025年）</li>
+          <li><strong>対象規模</strong>：主要6ジャンル（「祭」タグ除外の車載分布検証を含む）</li>
+          <li><strong>除外検証</strong>：投稿祭の影響を切り分けるため、タグに「祭」を含む動画を除外した集計を併用した。</li>
+          <li><strong>分布比較範囲</strong>：年次中央値は2020〜2025年、車載の動画時間分布（KDE）は2022〜2025年。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../09/">← 第9回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../11/">第11回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第10回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

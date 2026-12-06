@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第16回：ボイロ車載主、どこ走ってる？ ～都道府県別ランキング～ | ニコニコ動画 定量分析</title>
+  <meta name="description" content="大都市圏の人口と「走ること自体が楽しい場所」が上位に集まりやすく、富士山バイアス修正後も静岡は伊豆半島の快走路で2位を保つ。鹿児島や長野では特定個人の多作投稿も順位を押し上げていた。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../15/">← 第15回へ</a> ｜ <a href="../17/">第17回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第16回・車載目的地分析</div>
+      <h1>ボイロ車載主、どこ走ってる？ ～都道府県別ランキング～</h1>
+      <p class="lead">ボイロ車載動画42,696件のタイトルと説明文をAIで読み込み、撮影地を都道府県別に集計した。ところが初期集計では静岡県が異様に高く出てしまった。富士山と名のつく動画をすべて静岡へ入れていたためである。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">富士山バイアスの修正と静岡2位の本当の理由</a></li>
+        <li><a href="#charts">日本地図ヒートマップと都道府県別図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. 富士山バイアスの修正と静岡2位の本当の理由</h2>
+      <p>ボイロ車載の目的地を均等按分で数えると、大都市圏人口の多い関東ブロック（5,751.6pt）が首位に立ち、都道府県別では広大な快走路を持つ北海道（3,238.8pt）が圧倒的1位となった。逆に海を隔てる沖縄（46位・220.0pt）や、走って楽しむより街歩きに向く京都（16位・627.3pt）は沈み、単独最下位は鳥取（184.2pt）だった。</p>
+      <p>初期分類の「富士山＝静岡」という偏りを正して山梨側と静岡側へ振り分け直すと、富士山の撮影アクセス自体は山梨県側152件に対し静岡県側123件で山梨の方が多かった。それでも静岡が全国2位（1,520.6pt）を保ったのは、富士山単体（17件）ではなく伊豆半島やスカイライン（図外の下位スポットを含め全体450件超）の快走路にあり、冬に積雪で走れなくなる長野（3位・1,425.8pt）の受け皿としても選ばれていたためである。</p>
+      <p>九州では福岡（33位）を素通りして本土最南端を目指す傾向に加え、鹿児島県（4位・1,216.4pt）の約4割（468pt）をそーき氏1人が投稿するなど、個人の多作投稿が県の順位を大きく押し上げていた。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2011年3月〜2026年10月）</strong>
+        大都市圏の人口と「走ること自体が楽しい場所」が上位に集まりやすく、富士山バイアス修正後も静岡は伊豆半島の快走路で2位を保つ。鹿児島や長野では特定個人の多作投稿も順位を押し上げていた。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. 日本地図ヒートマップと都道府県別図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/1_initial_pref_top10_bar.png" alt="初期分類時の都道府県ランキングTOP10" loading="lazy" />
+        <figcaption>富士山をすべて静岡側へ分類していた段階の暫定順位。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/2_japan_heatmap_region_borderless_reclassified.png" alt="再分類後の地方ブロック別ヒートマップ" loading="lazy" />
+        <figcaption>関東が約5,700ptで1位、九州・北海道・関西・東海が各約3,189〜3,521ptで並ぶ。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/3_japan_heatmap_reclassified.png" alt="再分類後の都道府県別ヒートマップ（1動画＝1.0pt按分）" loading="lazy" />
+        <figcaption>北海道・静岡・長野・鹿児島が濃く、関東圏から日帰りできる北関東・甲信・伊豆が厚い。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/4_pref_ranking_top10_reclassified.png" alt="再分類後の都道府県別TOP10" loading="lazy" />
+        <figcaption>1位 北海道（3,238.8pt）、2位 静岡（1,520.6pt）、3位 長野（1,425.8pt）、4位 鹿児島（1,216.4pt）。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/6_kansai_ranking_bar.png" alt="関西ブロック内の都道府県ランキング" loading="lazy" />
+        <figcaption>11位兵庫（715.0pt）が関西トップ、16位京都（627.3pt）、26位奈良（480.8pt）。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/8_fuji_reclassified_comparison.png" alt="富士山関連動画の山梨側 vs 静岡側" loading="lazy" />
+        <figcaption>再判定すると山梨県側152件、静岡県側123件で山梨側が上回った。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/9_shizuoka_destinations_bar.png" alt="静岡県内の主な目的地内訳" loading="lazy" />
+        <figcaption>上位5スポット計348件のうち富士山単体は17件にとどまり、図外の下位スポットを含めた伊豆半島全体では450件以上を占めている。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/11_kagoshima_author_share_pie.png" alt="鹿児島県における投稿者シェア" loading="lazy" />
+        <figcaption>1,216.4ptのうち約40%にあたる468ptをそーき氏1名が投稿している。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>母数</th><td>全42,696件（動画「42,000件」）、目的地推定 30,148件（70.6%）、均等按分総重み 28,968.0pt</td></tr>
+            <tr><th>地域ブロック1位</th><td>関東 約5,700pt（5,751.6pt）／ 九州 3,521.2pt・関西 3,301.8pt・北海道 3,238.8pt・東海 3,189.0pt（地図上の丸め表記3,188.9pt）</td></tr>
+            <tr><th>都道府県主要順位</th><td>1位 北海道 3,238.8pt ／ 2位 静岡 1,520.6pt ／ 3位 長野 1,425.8pt ／ 4位 鹿児島 1,216.4pt ／ 11位 兵庫 715.0pt ／ 16位 京都 627.3pt ／ 26位 奈良 480.8pt ／ 33位 福岡 342.9pt ／ 46位 沖縄 220.0pt ／ 47位 鳥取 184.2pt</td></tr>
+            <tr><th>個人の押し上げ</th><td>鹿児島約4割（468pt）をそーき氏、長野約12%（約170pt）をふぁー氏が占める</td></tr>
+            <tr><th>AI分類API費用</th><td>約4万件の処理で 3,484円</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2011年3月〜2026年10月</li>
+          <li><strong>対象規模</strong>：ボイロ車載カテゴリ 42,696件（明確な目的地あり 30,148件、1動画＝1.0pt均等按分・総重み28,968.0pt）</li>
+          <li><strong>集計方式</strong>：ボイロ車載動画のタイトル・説明文から目的地を抽出し、複数県にまたがる動画は1動画＝1.0ptを均等按分。</li>
+          <li><strong>再分類</strong>：初期分類の「富士山＝静岡」偏重を是正したうえで都道府県ランキングを算出した。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../15/">← 第15回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../17/">第17回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第16回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>

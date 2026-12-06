@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>第8回：ボイロ車載はニコニコで一番平和なガラパゴスである | ニコニコ動画 定量分析</title>
+  <meta name="description" content="ボイロ全体のジニ係数は0.8強と格差が大きい一方、車載だけは0.6前後と極端に平らで、底辺に埋もれにくい代わりに上にも突き抜けにくい。" />
+  <link rel="stylesheet" href="../assets/archive.css" />
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../07/">← 第7回へ</a> ｜ <a href="../09/">第9回へ →</a></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第8回・ジニ係数分析</div>
+      <h1>ボイロ車載はニコニコで一番平和なガラパゴスである</h1>
+      <p class="lead">再生数の中央値でボイロ車載は2位（574回）につけていた。だが平均と中央値のバランスや格差の度合いをジニ係数で測ると、車載は他ジャンルとまったく別のルールで動く世界だった。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#analysis">ジニ係数0.6前後と車載の平坦さ</a></li>
+        <li><a href="#charts">ジニ係数推移と再生数分布の図表</a></li>
+        <li><a href="#stats">主要数値一覧</a></li>
+        <li><a href="#specs">対象データと集計定義</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="analysis">
+      <h2>1. ジニ係数0.6前後と車載の平坦さ</h2>
+      <p>動画単位の再生数ジニ係数を2020〜2025年で追うと、ソフトウェアトーク全体（2025年 0.820）や実況（0.826）、解説（0.804）は0.8を超える高い格差を抱えている。ところがボイロ車載だけは一貫して0.6前後（2025年 0.588）に収まり、突出して格差が小さい。</p>
+      <p>2025年の再生数分布（KDE）を重ねると違いがはっきりする。車載は30再生以下の極端な低再生域がほぼゼロで、400〜500再生付近に鋭い山を作る。新人発掘や巡回の文化が機能しているため、初投稿でも極端に埋もれにくい。</p>
+      <p>その半面、走っている道路の映像が単調になりやすく、道路交通法上の制約から奇抜な企画で跳ねさせるのも難しい。平均値÷中央値も解説の9.16倍に対し車載は2.01倍にとどまり、上下に振れにくい「平和なガラパゴス」になっている。</p>
+      <div class="callout">
+        <strong class="title">結論（対象：2020〜2025年（分布は2025年））</strong>
+        ボイロ全体のジニ係数は0.8強と格差が大きい一方、車載だけは0.6前後と極端に平らで、底辺に埋もれにくい代わりに上にも突き抜けにくい。
+      </div>
+      
+    </section>
+
+    <section class="card" id="charts">
+      <h2>2. ジニ係数推移と再生数分布の図表</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">各画像はクリックまたはEnterキーで拡大できます。</p>
+      <figure>
+        <img src="images/gini_coefficient_history.png" alt="ジャンル別 再生数ジニ係数の推移（2020〜2025年）" loading="lazy" />
+        <figcaption>全体や実況・解説が0.8台に並ぶ中、車載だけが0.6前後（2025年0.588）と低く推移している。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/all_genres_view_distribution_2025_highlight_onboard.png" alt="2025年 再生数分布（ボイロ車載を強調）" loading="lazy" />
+        <figcaption>車載は30再生以下の裾がほぼ消えて400〜500再生帯に集中している。</figcaption>
+      </figure>
+      <figure>
+        <img src="images/major_genres_view_distribution_2025.png" alt="2025年 主要ジャンルの再生数分布比較" loading="lazy" />
+        <figcaption>キッチンの1万再生超の山や実況の裾の広さと、車載の鋭い単峰の対比。</figcaption>
+      </figure>
+    </section>
+
+    <section class="card" id="stats">
+      <h2>3. 主要数値一覧</h2>
+      <div class="table-wrap">
+        <table>
+          <tbody>
+            <tr><th>動画単位ジニ係数（2021→2025年）</th><td>全体 0.840→0.820 ／ 実況 0.859→0.826 ／ 解説 0.815→0.804 ／ 劇場 0.788→0.784 ／ 旅行 0.739→0.713 ／ キッチン 0.670→0.700 ／ 車載 0.626→0.588</td></tr>
+            <tr><th>本編内での要約数値</th><td>ボイロ全体 0.8強 vs 車載 0.6前後</td></tr>
+            <tr><th>平均値 ÷ 中央値（2025年）</th><td>車載 2.01倍（1,135 / 565）vs 解説 9.16倍（※車載中央値は集計時点差により別表565回／グラフ574回）</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="specs">
+      <h2>4. 対象データと集計定義</h2>
+      <details open>
+        <summary>集計条件と対象範囲</summary>
+        <ul style="margin-top:10px;">
+          <li><strong>対象期間</strong>：2020〜2025年（分布は2025年）</li>
+          <li><strong>対象規模</strong>：2025年車載 5,171本・全体 135,735本（動画単位のジニ係数）</li>
+          <li><strong>集計単位の注記</strong>：本編で表示したジニ係数は投稿者別ではなく<strong>動画単位</strong>の値（投稿者別ジニ係数は車載0.765・全体0.926）。</li>
+          <li><strong>集計時点</strong>：2026年5月時点の集計データ（2025年車載中央値は集計時期により565回・574回の微差あり）。</li>
+        </ul>
+      </details>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../07/">← 第7回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div><a href="../09/">第9回へ →</a></div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第8回）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+  <script src="../assets/lightbox.js"></script>
+</body>
+</html>
