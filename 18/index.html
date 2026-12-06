@@ -588,6 +588,7 @@
 
     <section class="card" id="ref">
       <h2>4. 参考：集計の前提条件・動画本編データ</h2>
+      <p><a href="https://www.nicovideo.jp/watch/sm47128388" target="_blank" rel="noopener noreferrer" style="color:var(--accent); font-weight:600; text-decoration:none;">ニコニコ動画本編を見る（sm47128388） ↗</a></p>
 
       <details>
         <summary>参考①：集計定義・対象データ仕様（149,823件 / 10,609人）を開く</summary>
@@ -599,6 +600,7 @@
           <li><strong>「1投稿者＝1票」の集計手順（2段階中央値）</strong>：各枠（曜日×時間、または時間単体）ごとに、同一投稿者が出した動画の再生数中央値をまず算出してその人の1票とし、全対象投稿者の代表値からさらに中央値を取っています（少人数枠のブレを抑えるため、図Bでは投稿者10人以上の枠のみ集計）。</li>
           <li><strong>同一投稿者ペア比較の集計手順</strong>：比較する2つの時間帯（例：AとB）の両方に投稿している人だけを対象に、各投稿者のA側中央値とB側中央値から個人別の倍率（<code>A ÷ B</code>、分母0は除外）を算出し、対象者全体の中央値・95%信頼区間（ブートストラップ法）・Wilcoxon符号順位検定のp値を求めています。</li>
           <li><strong>実力4階層のカットオフ（10,609人）</strong>：年間2本以下は最大再生数、3本以上は90パーセンタイル値で分類（上位10% <code>≧3,543.2回</code> / 10〜30% <code>903.4〜3,543.2回</code> / 30〜70% <code>168.0〜903.4回</code> / 70〜100% <code>&lt;168.0回</code>）。</li>
+          <li><strong>動画ID</strong>：<a href="https://www.nicovideo.jp/watch/sm47128388" target="_blank" rel="noopener noreferrer">sm47128388</a></li>
         </ul>
       </details>
 
