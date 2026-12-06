@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ニコニコ動画 定量分析 補足記事一覧</title>
+  <meta name="description" content="ニコニコ動画のソフトウェアトーク関連定量分析動画の補足ページ・データ一覧です。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 24px 16px 64px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.3rem, 3vw, 1.7rem);
+      line-height: 1.35;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.94rem;
+    }
+
+    .article-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    a.article-card {
+      display: block;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      color: inherit;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    a.article-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .article-card h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      color: #0f172a;
+    }
+
+    .article-card p {
+      margin: 0;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 32px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <h1>ニコニコ動画 定量分析 補足記事一覧</h1>
+      <p>動画本編で省略した図表や検定結果、詳しいデータ検証を回ごとにまとめています。</p>
+    </header>
+
+    <main class="article-list">
+      <a class="article-card" href="18/">
+        <div class="meta">第18回・投稿タイミング検証</div>
+        <h2>全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証</h2>
+        <p>2025年ソフトウェアトーク動画149,823件を対象に、動画本編で省いた解説・劇場・旅行の図表と、時刻固定・初投稿・00分避け・平日土日別・ランキング影響の検証結果をまとめました。</p>
+      </a>
+    </main>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 補足ページ
+    </footer>
+  </div>
+</body>
+</html>

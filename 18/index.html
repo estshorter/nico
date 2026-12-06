@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証（2025年ソフトウェアトーク 149,823件）</title>
+  <meta name="description" content="動画本編ではテンポ優先で省略した「毎回時刻を固定する効果」「初投稿・深夜帯・ランキング効果・1月vs12月投稿差の詳細検証」「全6ジャンル版グラフと検定結果」をまとめた補足ページです。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --red: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.3rem, 3vw, 1.85rem);
+      line-height: 1.35;
+    }
+
+    header.hero p.lead {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    nav.toc h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--text);
+      border: none;
+      padding: 0;
+    }
+
+    nav.toc ol {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 4px 18px;
+    }
+
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    nav.toc a:hover { text-decoration: underline; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.28rem;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      color: #0f172a;
+    }
+
+    h3 {
+      margin-top: 24px;
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+      color: #1e3a8a;
+    }
+
+    p { margin: 0 0 14px; }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+
+    .callout strong.title {
+      display: block;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+
+    figure {
+      margin: 18px 0;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      background: #ffffff;
+      display: block;
+      margin: 0 auto;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 560px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    td a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    td a:hover { text-decoration: underline; }
+
+    tr:last-child td { border-bottom: none; }
+
+    details {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 16px 0;
+    }
+
+    details[open] { padding-bottom: 16px; }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    summary:hover { opacity: 0.85; }
+
+    .faq-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #ffffff;
+    }
+
+    .faq-q {
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    code {
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    .formula {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 32px;
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      z-index: 9999;
+      padding: 20px;
+      align-items: center;
+      justify-content: center;
+      cursor: zoom-out;
+    }
+
+    .lightbox.active { display: flex; }
+
+    .lightbox img {
+      max-width: 96vw;
+      max-height: 92vh;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    @media (max-width: 640px) {
+      section.card { padding: 18px 14px; }
+      header.hero { padding: 22px 16px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="badge">ニコニコ動画「いいね！」お礼・補足ページ</div>
+      <h1>全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証</h1>
+      <p class="lead">
+        ご視聴といいねありがとうございます。動画本編では3ジャンルに絞りましたが、省いた解説・劇場・旅行でも同じ偏りが起きていました。ただ、「同じ投稿者なら何時に出してもほぼ1.00倍」と聞いても、毎回時刻を固定する効果や初投稿の新着競争、ランキングの影響までは言い切れないのではないか、という疑問は残ります。見落とされやすいその論点まで、全6ジャンル分の図とデータで確かめました。（※各グラフはタップで拡大できます）
+      </p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#all6">全6ジャンル版ヒートマップ（動画省略分を含む）</a></li>
+        <li><a href="#qa">詳しい検証（時刻固定・初投稿・平日土日・ランキング）</a></li>
+        <li><a href="#tiers">動画未公開：実力4階層「11時突出・19時凹み」の正体</a></li>
+        <li><a href="#ref">参考：動画本編データ・集計定義（折りたたみ）</a></li>
+      </ol>
+    </nav>
+
+    <section class="card" id="all6">
+      <h2>1. 全6ジャンル版ヒートマップ（動画で省略した3ジャンルを含む）</h2>
+      <p>
+        実況・車載・キッチンの3ジャンルでは、1人独占に見えた高再生の穴場が消えました。では、動画で省いた解説・劇場・旅行にも同じ仕掛けがあるのでしょうか。動画単位のまま図を描くと、解説（土曜15時：6,311回）・劇場（火曜05時：2,191回）・旅行（土曜06時：2,388回）に高いピークが立ちます。
+      </p>
+
+      <figure>
+        <img src="images/fig2_heatmap_all_6genres.png" alt="全6ジャンル確定ヒートマップ（1動画＝1票）" />
+        <figcaption>図A（1動画＝1票）：動画単位の中央値。解説 土曜15時・劇場 火曜05時・旅行 土曜06時など、全6ジャンルで特定のマスが突出して見えます。</figcaption>
+      </figure>
+
+      <p>
+        ここだけ見れば、まだ一部のジャンルには狙い目の時間帯があるようにも思えます。ところが、投稿者1人につき1票へ集計し直し、10人未満のマスを外すと景色が一変します。
+      </p>
+
+      <figure>
+        <img src="images/fig2_e3_two_stage_n10.png" alt="2段階集計ヒートマップ（1投稿者＝1票 / 10人以上）" />
+        <figcaption>図B（投稿者1人＝1票／10人以上）：集計を直すと、解説（6,311→258回）・劇場（2,191→428回）・旅行（2,388→490回）・キッチン（19,077→1,748回）はいずれも大きく下がり、車載の土曜06時は10人未満となって集計対象外（グレー）に変わります。</figcaption>
+      </figure>
+
+      <details>
+        <summary>表：全6ジャンル特定投稿者12セルの調査一覧＆投稿本数ヒートマップを開く</summary>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ジャンル (曜日・時間)</th>
+                <th>牽引していた投稿者（敬称略）</th>
+                <th class="num">本数シェア</th>
+                <th class="num">除外前</th>
+                <th class="num">除外後</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>キッチン</strong> 水曜17時</td><td><a href="https://www.nicovideo.jp/user/980198" target="_blank" rel="noopener noreferrer">ABSsuper</a></td><td class="num">53.4% (39/73)</td><td class="num">19,077.0</td><td class="num">547.0</td></tr>
+              <tr><td><strong>解説</strong> 土曜15時</td><td><a href="https://www.nicovideo.jp/user/18759115" target="_blank" rel="noopener noreferrer">maryu4492</a></td><td class="num">49.5% (46/93)</td><td class="num">6,311.0</td><td class="num">358.0</td></tr>
+              <tr><td><strong>解説</strong> 火曜05時</td><td><a href="https://www.nicovideo.jp/user/12801000" target="_blank" rel="noopener noreferrer">ニッポン</a></td><td class="num">68.4% (13/19)</td><td class="num">2,758.0</td><td class="num">対象外</td></tr>
+              <tr><td><strong>解説</strong> 水曜18時</td><td><a href="https://www.nicovideo.jp/user/91534" target="_blank" rel="noopener noreferrer">pons</a> / <a href="https://www.nicovideo.jp/user/15086302" target="_blank" rel="noopener noreferrer">いわし＠超ビビリ</a> / <a href="https://www.nicovideo.jp/user/23721097" target="_blank" rel="noopener noreferrer">ゆはる</a></td><td class="num">39.5% (102/258)</td><td class="num">2,393.5</td><td class="num">369.0</td></tr>
+              <tr><td><strong>劇場</strong> 火曜05時</td><td><a href="https://www.nicovideo.jp/user/12801000" target="_blank" rel="noopener noreferrer">ニッポン</a></td><td class="num">59.6% (28/47)</td><td class="num">2,191.0</td><td class="num">393.0</td></tr>
+              <tr><td><strong>車載</strong> 土曜06時</td><td><a href="https://www.nicovideo.jp/user/7350523" target="_blank" rel="noopener noreferrer">神無月</a></td><td class="num">92.9% (52/56)</td><td class="num">2,388.5</td><td class="num">対象外</td></tr>
+              <tr><td><strong>旅行</strong> 土曜06時</td><td><a href="https://www.nicovideo.jp/user/7350523" target="_blank" rel="noopener noreferrer">神無月</a></td><td class="num">85.2% (52/61)</td><td class="num">2,388.0</td><td class="num">対象外</td></tr>
+              <tr><td><strong>旅行</strong> 土曜10時</td><td><a href="https://www.nicovideo.jp/user/40817995" target="_blank" rel="noopener noreferrer">みすいぶ</a></td><td class="num">45.6% (26/57)</td><td class="num">1,293.0</td><td class="num">351.0</td></tr>
+              <tr><td><strong>旅行</strong> 木曜18時</td><td><a href="https://www.nicovideo.jp/user/93240" target="_blank" rel="noopener noreferrer">おひや</a></td><td class="num">25.0% (29/116)</td><td class="num">1,469.0</td><td class="num">888.0</td></tr>
+              <tr><td><strong>実況</strong> 火曜07時</td><td><a href="https://www.nicovideo.jp/user/34605456" target="_blank" rel="noopener noreferrer">だっらるじーね</a> / <a href="https://www.nicovideo.jp/user/30375196" target="_blank" rel="noopener noreferrer">ヤステル</a></td><td class="num">14.9% (18/121)</td><td class="num">440.0</td><td class="num">215.0</td></tr>
+              <tr><td><strong>実況</strong> 木曜07時</td><td><a href="https://www.nicovideo.jp/user/1097052" target="_blank" rel="noopener noreferrer">日堂 しゆれ</a></td><td class="num">20.2% (26/129)</td><td class="num">490.0</td><td class="num">290.0</td></tr>
+              <tr><td><strong>実況</strong> 日曜08時</td><td><a href="https://www.nicovideo.jp/user/91534" target="_blank" rel="noopener noreferrer">pons</a></td><td class="num">14.5% (49/337)</td><td class="num">521.0</td><td class="num">422.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.85rem; color:var(--muted); margin:6px 0 0;">
+          ※「対象外」は、特定投稿者を除外したあとの残りが10本未満となったセルです（解説火曜05時は残6本、車載土曜06時は残4本、旅行土曜06時は残9本）。
+        </p>
+        <figure>
+          <img src="images/fig2_post_count_all_6genres.png" alt="全6ジャンル投稿本数ヒートマップ" />
+          <figcaption>投稿本数ヒートマップ：全6ジャンルとも18〜20時台（特に金曜夜）に投稿が集中しています。</figcaption>
+        </figure>
+      </details>
+
+      <details>
+        <summary>表：同一投稿者ペア比較（全17ペアの標本数・95%信頼区間・Wilcoxon検定値）を開く</summary>
+        <p style="margin-top:10px;">
+          どのペアも倍率は1.00倍前後で、平日だけ・土日だけで切り分けた昼夜比較でも差は出ません。対象人数が1,500〜2,000人と多い「18時対19時（0.976倍）」や「17時対18時（0.985倍）」では <code>p &lt; 0.01</code> と出ますが、標本数が大きいとわずかな差でもp値が小さくなりやすいためです。95%信頼区間を含めて見ても、差は数%以内にとどまります。
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>比較ペア（GT＝18〜20時台／18:00〜20:59）</th>
+                <th class="num">対象人数</th>
+                <th class="num">倍率中央値</th>
+                <th class="num">95%信頼区間</th>
+                <th class="num">p値 (Wilcoxon)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>全体：休日夜 vs 平日夜</strong></td><td class="num">3,726 人</td><td class="num">0.992 倍</td><td class="num">0.979 〜 1.004</td><td class="num">0.754</td></tr>
+              <tr><td><strong>全体：金曜夜 vs 月〜木夜</strong></td><td class="num">2,678 人</td><td class="num">0.989 倍</td><td class="num">0.972 〜 1.005</td><td class="num">0.966</td></tr>
+              <tr><td><strong>全体：12時 vs 19時</strong></td><td class="num">921 人</td><td class="num">0.992 倍</td><td class="num">0.944 〜 1.027</td><td class="num">0.343</td></tr>
+              <tr><td><strong>全体：20時 vs 19時</strong></td><td class="num">1,949 人</td><td class="num">1.000 倍</td><td class="num">0.976 〜 1.022</td><td class="num">0.770</td></tr>
+              <tr><td><strong>全体：18時 vs 19時</strong></td><td class="num">2,000 人</td><td class="num">0.976 倍</td><td class="num">0.954 〜 1.000</td><td class="num">0.0051</td></tr>
+              <tr><td><strong>全体：17時 vs 18時</strong></td><td class="num">1,537 人</td><td class="num">0.985 倍</td><td class="num">0.955 〜 1.009</td><td class="num">0.0017</td></tr>
+              <tr><td><strong>全体：平日11時 vs 平日19時</strong></td><td class="num">294 人</td><td class="num">0.985 倍</td><td class="num">0.886 〜 1.056</td><td class="num">0.447</td></tr>
+              <tr><td><strong>全体：平日 昼(11-16) vs 平日 GT(18-20)</strong></td><td class="num">1,824 人</td><td class="num">0.981 倍</td><td class="num">0.955 〜 1.009</td><td class="num">0.385</td></tr>
+              <tr><td><strong>全体：土日 昼(11-16) vs 土日 GT(18-20)</strong></td><td class="num">1,583 人</td><td class="num">0.992 倍</td><td class="num">0.965 〜 1.023</td><td class="num">0.560</td></tr>
+              <tr><td><strong>全体：土日 昼(11-16) vs 平日 昼(11-16)</strong></td><td class="num">1,404 人</td><td class="num">1.000 倍</td><td class="num">0.969 〜 1.018</td><td class="num">0.730</td></tr>
+              <tr><td><strong>全体：土日 GT(18-20) vs 平日 GT(18-20)</strong></td><td class="num">2,898 人</td><td class="num">0.989 倍</td><td class="num">0.974 〜 1.004</td><td class="num">0.282</td></tr>
+              <tr><td>【キッチン】GT(18-20) vs 昼(11-16)</td><td class="num">93 人</td><td class="num">1.038 倍</td><td class="num">0.947 〜 1.200</td><td class="num">0.259</td></tr>
+              <tr><td>【旅行】GT(18-20) vs 昼(11-16)</td><td class="num">195 人</td><td class="num">1.015 倍</td><td class="num">0.965 〜 1.084</td><td class="num">0.255</td></tr>
+              <tr><td>【車載】GT(18-20) vs 昼(11-16)</td><td class="num">179 人</td><td class="num">1.018 倍</td><td class="num">0.959 〜 1.107</td><td class="num">0.793</td></tr>
+              <tr><td>【劇場】GT(18-20) vs 昼(11-16)</td><td class="num">509 人</td><td class="num">1.057 倍</td><td class="num">0.998 〜 1.097</td><td class="num">0.114</td></tr>
+              <tr><td>【解説】GT(18-20) vs 昼(11-16)</td><td class="num">226 人</td><td class="num">1.007 倍</td><td class="num">0.930 〜 1.096</td><td class="num">0.956</td></tr>
+              <tr><td>【実況】GT(18-20) vs 昼(11-16)</td><td class="num">1,643 人</td><td class="num">1.005 倍</td><td class="num">0.986 〜 1.028</td><td class="num">0.215</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.86rem; color:var(--muted); margin:0;">
+          ※ キッチン（93人）など対象人数が少ないジャンルでは信頼区間が±1割強と広いため、1〜2割程度の小差までは否定できません。それでも、1.5倍や2倍に跳ね上がる時間帯がない点は共通しています。
+        </p>
+      </details>
+    </section>
+
+    <section class="card" id="qa">
+      <h2>2. 詳しい検証：時刻固定・初投稿・平日土日・ランキングの影響</h2>
+
+      <div class="faq-item">
+        <div class="faq-q">Q1. 毎回「同じ時刻に固定して投稿し続ける」こと自体に効果はある？</div>
+        <p>
+          「定時投稿のほうが伸びる」という見方には、一見するとデータ上の裏付けがあります。実況ジャンルですべての動画を同じ時間帯に出す190人と、分散させる2,055人を比べると、上位10%層の割合は固定派が <strong>22.6%</strong>、分散派が 11.9% だからです。数字だけを追えば、時刻を揃える習慣が再生数を押し上げているようにも見えます。
+        </p>
+        <p>
+          しかし、前提の条件が違いました。固定派はそもそも年間の投稿本数が多く（中央値23本 対 13本）、年間20〜49本の層に条件を揃えると、時刻固定（299.8回）と時刻分散（300.0回）の差は消えます。80%以上を同じ時刻に出す投稿者が例外的に別の時刻へ出した377人でも、「例外時刻 ÷ いつもの時刻」の中央値は <strong>1.042倍</strong>（95%信頼区間 <code>1.000〜1.125</code>）と落ちていません。見かけの差を作っていたのは時刻の固定ではなく、年間の継続本数の違いでした。
+        </p>
+        <p style="margin:0; font-size:0.9rem; color:var(--muted);">
+          ※ ソフトウェアトーク全体で本数帯別に比べると、固定派の割合が高いキッチン・車載などの高再生シリーズが混ざるため固定派が高めに出ます。同ジャンル・同本数帯に揃えると、時刻固定そのものの差はなくなります。
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q2. まだ固定ファンがいない初投稿・初心者なら、新着に残る時間帯のほうが有利では？</div>
+        <p>
+          固定視聴者がまだいない初心者なら、タグ検索の新着欄が流れにくい昼や深夜のほうが有利に見えるかもしれません。そこで、2025年に初めて投稿し、ソフトウェアトーク通算が1〜2本のみの新規投稿者（1,684人・2,073本）に絞って比べました。
+        </p>
+        <p>
+          結果はむしろ逆向きです。昼11〜16時の中央値は103.0回（50回未満 29.2%）、夕方17時は100.0回（同 28.2%）、深夜0〜5時は138.0回（同 25.3%）にとどまる一方、最も混み合う18〜19時は <strong>138.5回</strong>（同 22.6%）、20〜21時は138.0回でした（実況単体の新規層578人でも、昼91.0回に対し18〜19時は146.0回）。
+        </p>
+        <p style="margin:0;">
+          少なくとも「空いている時間帯に出せば新着で伸びやすい」とは言えません。18〜19時台が高めに出る点についても、新着競争での優位というより、投稿祭の開始時刻や予約投稿を使う企画性の強い初投稿が夜に重なりやすい偏り（選択バイアス）が影響していると考えられます。
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q3. 19時00分避け（端数ずらし）や21時以降の深夜帯の具体的な比較数値は？</div>
+        <p>
+          「19時00分ちょうどを避けて端数分にずらす」「21時以降の深夜帯へずらす」といった工夫も、同一投稿者で比べると倍率は1.00倍付近に並びます。最も混み合う18〜19時台で「00分ジャスト」と「それ以外の端数分」を同一投稿者1,326人で比べると中央値比は <strong>1.007倍</strong>（実況単体728人では 0.997倍）、19時と比べた夜間の比率も21時が1.000倍（1,648人）、22時が0.994倍（1,426人）、23時が0.990倍（1,266人）でした。
+        </p>
+        <p style="margin:0;">
+          全動画の92.8%は年間5本以上投稿するアカウントが出しており、今回の集計値も投稿直後ではなく2026年11月時点までの累計です。タグ検索の新着1ページ目から数分で押し出されても、フォロー通知やシリーズ連続再生、検索など後から届く視聴を含めた長期の累計では、数分や数時間のずれがほぼ相殺されるとみられます。
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q4. 初動でランキングに載れば、結果的に累計再生数も跳ねるのでは？</div>
+        <p>
+          本ページの再生数（2026年11月時点の累計）には、初動で毎時ランキングや24時間ランキングに載って伸びた動画の再生数もすべて含まれています。特定の時間帯のほうがランキングに乗りやすいなら、その差は累計結果にも表れるはずです。
+        </p>
+        <p style="margin:0;">
+          ところが、ランキング掲載が起きやすい上位3%層（基準値 13,084.2回以上）に限っても、深夜対夜18〜20時の同一投稿者比は <strong>0.948倍</strong>（昼は0.987倍）と大差ありませんでした。年5本以上投稿する人の動画が自分の個人中央値の2倍以上に跳ねる確率も、昼9.9%〜深夜12.8%（18〜19時は9.9%）の範囲に収まっており、特定の時間帯で当たりが出やすくなる傾向は見られませんでした。
+        </p>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-q">Q5. 平日と土日で分けて比べたら、昼に人がいる土日は昼有利にならない？</div>
+        <p>
+          土日は1日あたりの投稿本数が平日の約1.35倍（504.8本対372.9本）に増え、日中10〜16時の投稿割合も平日（11.9%）より高い20.5%を占めます。生活リズムが違う以上、同じ時間帯でも平日と土日で再生数が変わるようにも見えます。
+        </p>
+        <p style="margin:0;">
+          そこで平日（月〜金）だけ、土日だけで分けて同一投稿者の倍率を算出し直しましたが、差は出ませんでした。平日昼（11〜16時）対平日夜（18〜20時）は <strong>0.981倍</strong>（1,824人・<code>p=0.385</code>）、土日昼対土日夜は 0.992倍（1,583人・<code>p=0.560</code>）、土日昼対平日昼は <strong>1.000倍</strong>（1,404人・<code>p=0.730</code>）です。土日に日中の投稿が増えても、同じ人が出した動画の累計再生数には影響していません。
+        </p>
+      </div>
+    </section>
+
+    <section class="card" id="tiers">
+      <h2>3. 動画未公開データ：実力4階層「11時突出・19時凹み」の正体</h2>
+      <p>
+        同じ実力帯の中で比べようと、投稿者を実力4階層に分けて時間帯別の折れ線を描いてみました。ところが、集計単位が<strong>「1動画＝1票」</strong>のままだと、実力で分けたはずの図にも奇妙な波が残ります。図Cの左では午前11時が飛び抜けて高く、上位30〜70%層（中堅）が19時だけ凹んで見えるのです。
+      </p>
+
+      <figure>
+        <img src="images/fig3_overall_illusion_vs_truth.png" alt="ソフトウェアトーク全体 1動画1票 vs 1投稿者1票の二重比較" />
+        <figcaption>図C（動画未公開）：左の「1動画＝1票」で出ていた11時スパイクや19時凹みは、右の「1投稿者＝1票」へ直すと平らに近づきます（※図中の「準上位」「中堅コア」「下位30%」は、それぞれ上位10〜30%・30〜70%・70〜100%に対応します）。</figcaption>
+      </figure>
+
+      <p>
+        なぜ集計単位を1人1票へ直すだけで波が消えるのでしょうか。階層で投稿者を揃えたつもりでも、同じ階層の中に投稿本数の多い常連が偏って残っていたためです。最大ジャンルの「実況」で内訳を追うと、特定の1人〜2人が中央値を動かしていた実態が分かります。
+      </p>
+      <ul>
+        <li><strong>午前11時の突出</strong>：平日11時は、上位10〜30%層（61人・342本）の55.3%（189本）を1人が、上位30〜70%層（148人・491本）の40.1%（197本）を1人が占めており、動画単位の中央値だけを引き上げていました。</li>
+        <li><strong>19時の凹みと20時回復</strong>：実況・上位30〜70%層の19時は再生58回級の投稿者1名が455本を投稿して中央値（187回）を押し下げていた一方、20時は実力395回級・250回級の常連が351本・449本出していたため230回に見えていました。1投稿者＝1票で集計し直すと、18時231.0回、19時225.0回、20時224.0回と並びます。</li>
+      </ul>
+      <p>
+        午前11時が有利だったわけでも、19時だけ再生数が落ち込んだわけでもありません。実力で階層を分けても、大量に投稿する少数の常連が同じ時刻に集まれば、動画単位の中央値は大きく動きます。
+      </p>
+
+      <details>
+        <summary>さらに詳しい補足（実況4階層の比較・解説金曜夜最強説・全6ジャンル階層マトリクス）を開く</summary>
+        <figure>
+          <img src="images/fig3_illusion_vs_truth.png" alt="実況ジャンル4階層の1動画1票vs1投稿者1票" />
+          <figcaption>補足図A：実況ジャンル単体での4階層「1動画＝1票」vs「1投稿者＝1票」。全体で見た傾向と一致します。</figcaption>
+        </figure>
+        <figure>
+          <img src="images/fig4_kaisetsu_views_vs_likes.png" alt="解説ジャンル 金曜夜vs休日夜の再生数といいね数" />
+          <figcaption>補足図B：解説ジャンルの「金曜夜最強説」。1動画1票では金曜夜（581回）が高く見えますが、1投稿者1票では休日夜（341回）が上回り、同一投稿者158人比較でも金曜夜対休日夜は0.97倍でした。</figcaption>
+        </figure>
+        <figure>
+          <img src="images/fig5_tier_post_share_heatmap.png" alt="実況4階層別投稿シェアヒートマップ" />
+          <figcaption>補足図C：実況4階層別の投稿シェア分布。上位10%層の28.3%が18時台に集中しています。</figcaption>
+        </figure>
+        <figure>
+          <img src="images/fig3_b_all_genres_tier_lines.png" alt="全6ジャンル階層別時間帯推移（1動画1票）" />
+          <figcaption>補足図D：全6ジャンル×4階層（1動画＝1票）。各ジャンルのスパイクが点在して見えます。</figcaption>
+        </figure>
+        <figure>
+          <img src="images/fig3_f_all_genres_1vote_tier_lines.png" alt="全6ジャンル階層別時間帯推移（1投稿者1票）" />
+          <figcaption>補足図E：同上を1投稿者＝1票（独立投稿者5人以上）へ変換した結果。30〜70%層は全ジャンルで水平に近づきます。</figcaption>
+        </figure>
+      </details>
+    </section>
+
+    <section class="card" id="ref">
+      <h2>4. 参考：集計の前提条件・動画本編データ</h2>
+
+      <details>
+        <summary>参考①：集計定義・対象データ仕様（149,823件 / 10,609人）を開く</summary>
+        <ul>
+          <li><strong>集計期間</strong>：2025年1月1日 00:00:00 〜 2025年12月31日 23:59:59（JST）</li>
+          <li><strong>総母集団</strong>：ソフトウェアトーク関連動画 149,823件（投稿者 10,609人）。<code>VOCALOID</code> / <code>VOCAROID</code> / <code>音楽</code> / <code>歌うボイスロイド</code> / <code>CeVIOカバー曲</code> / <code>歌ってみた</code> のいずれかを含む歌唱・音楽系動画は除外。</li>
+          <li><strong>マルチラベル分類</strong>：主要6ジャンル（実況・劇場・解説・旅行・車載・キッチン）の延べ合計本数は135,709件（複数タグ併記の重複6,628件含む）、いずれか1つ以上を含むユニーク動画数は129,081件、これら6タグを持たない動画数は20,742件。</li>
+          <li><strong>累計再生数の計測時点</strong>：2026年11月時点の累計スナップショット値（投稿直後の瞬間初速ではなく、検索・タグ・シリーズ・ランキング・フォロー通知経由を含めた中長期の累計結果）。</li>
+          <li><strong>「1投稿者＝1票」の集計手順（2段階中央値）</strong>：各枠（曜日×時間、または時間単体）ごとに、同一投稿者が出した動画の再生数中央値をまず算出してその人の1票とし、全対象投稿者の代表値からさらに中央値を取っています（少人数枠のブレを抑えるため、図Bでは投稿者10人以上の枠のみ集計）。</li>
+          <li><strong>同一投稿者ペア比較の集計手順</strong>：比較する2つの時間帯（例：AとB）の両方に投稿している人だけを対象に、各投稿者のA側中央値とB側中央値から個人別の倍率（<code>A ÷ B</code>、分母0は除外）を算出し、対象者全体の中央値・95%信頼区間（ブートストラップ法）・Wilcoxon符号順位検定のp値を求めています。</li>
+          <li><strong>実力4階層のカットオフ（10,609人）</strong>：年間2本以下は最大再生数、3本以上は90パーセンタイル値で分類（上位10% <code>≧3,543.2回</code> / 10〜30% <code>903.4〜3,543.2回</code> / 30〜70% <code>168.0〜903.4回</code> / 70〜100% <code>&lt;168.0回</code>）。</li>
+        </ul>
+      </details>
+
+      <details>
+        <summary>参考②：タグ検索の新着1ページ目（32件）寿命グラフ＆表1を開く</summary>
+        <figure>
+          <img src="images/fig1_flow_rate_lifespan.png" alt="ジャンル別タグ検索の新着32件押し出し時間比較" />
+          <figcaption>動画序盤で使用：各ジャンルタグ検索の通常枠32件基準の平均押し出し時間（金曜18時00分は全体平均 約72.8本/回、うち実況 約43.9本/回が一斉投稿）。</figcaption>
+        </figure>
+        <div class="formula">押し出し時間(分) ＝ 32 ÷ (年間総投稿数 ÷ 525,600分)</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ジャンル</th>
+                <th class="num">2025年総投稿数</th>
+                <th class="num">1時間あたり平均</th>
+                <th class="num">タグ検索32件押し出し(分)</th>
+                <th class="num">時間換算</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>実況</strong></td><td class="num">86,215 本</td><td class="num">9.84 本</td><td class="num">195.1 分</td><td class="num">約 3.3 時間</td></tr>
+              <tr><td><strong>劇場</strong></td><td class="num">22,915 本</td><td class="num">2.62 本</td><td class="num">734.0 分</td><td class="num">約 12.2 時間</td></tr>
+              <tr><td><strong>解説</strong></td><td class="num">10,234 本</td><td class="num">1.17 本</td><td class="num">1,643.5 分</td><td class="num">約 27.4 時間 (1.1日)</td></tr>
+              <tr><td><strong>旅行</strong></td><td class="num">6,012 本</td><td class="num">0.69 本</td><td class="num">2,797.6 分</td><td class="num">約 46.6 時間 (1.9日)</td></tr>
+              <tr><td><strong>車載</strong></td><td class="num">5,712 本</td><td class="num">0.65 本</td><td class="num">2,944.5 分</td><td class="num">約 49.1 時間 (2.0日)</td></tr>
+              <tr><td><strong>キッチン</strong></td><td class="num">4,621 本</td><td class="num">0.53 本</td><td class="num">3,639.7 分</td><td class="num">約 60.7 時間 (2.5日)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <details>
+        <summary>参考③：動画本編グラフ（時間帯別投稿数・4階層推移・同一投稿者比較）を開く</summary>
+        <figure>
+          <img src="images/fig0_hourly_post_count.png" alt="時間帯別の投稿本数（2025年・149,823件）" />
+          <figcaption>動画導入で使用：全149,823件の時間帯別投稿本数。18時台（28,493本）と19時台（21,282本）に投稿が集中しています。</figcaption>
+        </figure>
+        <figure>
+          <img src="images/fig3_overall_4tiers_1vote.png" alt="ソフトウェアトーク全体4階層 共通対数軸グラフ" />
+          <figcaption>動画中盤で使用：同19時台で70〜100%層（60回）から上位10%層（5,130回）まで約85倍差がある一方、各層とも時間帯による動きは1〜2割程度。</figcaption>
+        </figure>
+        <figure>
+          <img src="images/fig3_e_overall_within_user_flat.png" alt="ソフトウェアトーク全体と6ジャンル別の同一投稿者ペア比較" />
+          <figcaption>動画終盤で使用した同一投稿者ペア比較の全体＋ジャンル別まとめ版（GT＝ゴールデンタイム 18〜20時台／18:00〜20:59、昼＝11〜16時台／11:00〜16:59。青い丸が中央値、横棒が四分位範囲 Q25〜Q75、赤い点線が差ゼロの1.00倍、薄い赤帯は0.95〜1.05倍の目安）。</figcaption>
+        </figure>
+      </details>
+    </section>
+
+    <footer>
+      <p style="margin:0 0 8px;"><a href="../" style="color:var(--accent); text-decoration:none; font-weight:600;">← 補足記事一覧へ</a></p>
+      2025年ニコニコ動画 ソフトウェアトーク定量分析補足ページ（集計対象：149,823件 / 10,609人）
+    </footer>
+  </div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <img id="lightbox-img" src="" alt="" />
+  </div>
+
+  <script>
+    const lightbox = document.getElementById('lightbox');
+    const lightboxImg = document.getElementById('lightbox-img');
+    document.querySelectorAll('figure img').forEach((img) => {
+      img.addEventListener('click', () => {
+        lightboxImg.src = img.src;
+        lightboxImg.alt = img.alt;
+        lightbox.classList.add('active');
+        lightbox.setAttribute('aria-hidden', 'false');
+      });
+    });
+    lightbox.addEventListener('click', () => {
+      lightbox.classList.remove('active');
+      lightbox.setAttribute('aria-hidden', 'true');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        lightbox.classList.remove('active');
+        lightbox.setAttribute('aria-hidden', 'true');
+      }
+    });
+  </script>
+</body>
+</html>
