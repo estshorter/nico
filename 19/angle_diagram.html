@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>バイク乗車姿勢 3D 2リンクモデル・姿勢角度 インタラクティブ図解</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #dce3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --torso: #2563eb;
+    --arm: #dc2626;
+    --chord: #0d9488;
+    --space: #d97706;
+    --ghost: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  h1 {
+    font-size: 1.45rem;
+    margin: 0 0 6px 0;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin-bottom: 16px;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .presets span { font-size: 0.88rem; font-weight: bold; color: var(--muted); margin-right: 4px; }
+  button.preset {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.86rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  button.preset:hover { border-color: var(--torso); color: var(--torso); }
+  button.preset.active {
+    background: var(--torso);
+    color: #fff;
+    border-color: var(--torso);
+    font-weight: bold;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .card h2 {
+    font-size: 1.05rem;
+    margin: 0 0 10px 0;
+    border-left: 4px solid var(--torso);
+    padding-left: 8px;
+  }
+  #svgSagittal, #svgTop {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #fcfdff;
+    border: 1px solid #eef2f7;
+    border-radius: 8px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+  @media (max-width: 900px) { .controls { grid-template-columns: repeat(2, 1fr); } }
+  .ctrl {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.84rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+    white-space: nowrap;
+  }
+  .ctrl input[type="range"] { width: 100%; }
+  .toggle-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 0.88rem;
+  }
+  .metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .metric {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .metric .k { font-size: 0.78rem; color: var(--muted); }
+  .metric .v { font-size: 1.08rem; font-weight: bold; margin-top: 2px; }
+  .legend-list {
+    margin: 10px 0 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+  }
+  .legend-list li {
+    margin-bottom: 6px;
+    padding-left: 14px;
+    position: relative;
+  }
+  .dot {
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+  }
+  .formula-box {
+    margin-top: 12px;
+    background: #f1f5f9;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+  }
+  code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 0.85em;
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script>
+  window.renderKatexIn = function(root) {
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(root || document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "svg", "option"],
+        throwOnError: false
+      });
+    }
+  };
+  document.addEventListener("DOMContentLoaded", function() { window.renderKatexIn(document.body); });
+</script>
+</head>
+<body>
+<div class="container">
+  <h1>バイク乗車姿勢 3D 2リンクモデル・姿勢角度 インタラクティブ図解 <span id="customModelBadge" style="display:none;font-size:0.85rem;background:#dbeafe;color:#1d4ed8;padding:2px 10px;border-radius:999px;vertical-align:middle;margin-left:6px;"></span></h1>
+  <div class="subtitle">
+    3D 2リンクモデルの各角度（\(\theta,\ \varphi,\ \psi,\ \gamma,\ \delta_{\text{arm}},\ \alpha,\ \alpha-\theta,\ \gamma_{\text{3D}}\)）の幾何学的な位置と、ワイドハンドル時の側面2D投影角と3D実角の差を示す図解です。
+    <a href="index.html" style="margin-left:8px;color:#2563eb;text-decoration:underline;">← 第19回補足トップへ</a>
+    <a href="motorcycle_table.html" style="margin-left:10px;color:#2563eb;text-decoration:underline;">← 全113車種比較表へ戻る</a>
+    <a href="width_nonlinearity_guide.html" style="margin-left:10px;color:#2563eb;text-decoration:underline;">↗ 幅の2乗非線形解説</a>
+    <a href="model_derivation.html" style="margin-left:10px;color:#2563eb;text-decoration:underline;">↗ モデルの計算式・導出</a>
+  </div>
+
+  <div class="presets">
+    <span>代表車種プリセット：</span>
+    <button class="preset active" data-model="CBR1000RR-R">CBR1000RR-R (SS)</button>
+    <button class="preset" data-model="XSR900GP">XSR900GP (カフェ)</button>
+    <button class="preset" data-model="Ninja 400">Ninja 400 (ツアラー)</button>
+    <button class="preset" data-model="CB400SF">CB400SF (ネイキッド)</button>
+    <button class="preset" data-model="V-Strom 800">V-Strom 800 (ADV)</button>
+    <button class="preset" data-model="BOLT">BOLT (クルーザー)</button>
+    <button class="preset" data-model="SEROW 250">SEROW 250 (オフ)</button>
+  </div>
+
+  <div class="grid">
+    <!-- Left: Sagittal 2D View -->
+    <div class="card">
+      <h2>1. 側面図（真横 \(YZ\) 平面）：各角度の位置関係</h2>
+      <svg id="svgSagittal" viewBox="0 0 680 480"></svg>
+      <div class="toggle-row">
+        <label><input type="checkbox" id="chkSpace" /> 空間上腕角（\(\alpha - \theta\)）を表示</label>
+      </div>
+      <div class="controls">
+        <div class="ctrl">
+          <label><span>ハンドル全幅 \(l\)</span><span id="lbl_l">685 mm</span></label>
+          <input type="range" id="rng_l" min="650" max="1000" step="1" value="685" />
+        </div>
+        <div class="ctrl">
+          <label><span>前方距離 \(a\)</span><span id="lbl_a">680 mm</span></label>
+          <input type="range" id="rng_a" min="300" max="700" step="0.5" value="680" />
+        </div>
+        <div class="ctrl">
+          <label><span>高さ \(b\)（\(+\)上/\(-\)下）</span><span id="lbl_b">+27 mm</span></label>
+          <input type="range" id="rng_b" min="-50" max="360" step="0.5" value="27" />
+        </div>
+        <div class="ctrl">
+          <label><span>肘屈曲角 \(\beta\)</span><span id="lbl_beta">35°</span></label>
+          <input type="range" id="rng_beta" min="5" max="90" step="1" value="35" />
+        </div>
+        <div class="ctrl">
+          <label><span>股関節浮き \(h_{\text{hip}}\)</span><span id="lbl_hhip">80 mm</span></label>
+          <input type="range" id="rng_hhip" min="0" max="120" step="5" value="80" />
+        </div>
+        <div class="ctrl">
+          <label><span>体格身長</span><span id="lbl_rider">175 cm</span></label>
+          <input type="range" id="rng_rider" min="150" max="185" step="5" value="175" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Top-down & 3D explanation -->
+    <div class="card">
+      <h2>2. 上面図（\(XY\) 平面）＋ 2D vs 3D肩関節角の違い</h2>
+      <svg id="svgTop" viewBox="0 0 520 340"></svg>
+
+      <div class="metrics" id="metricsBox"></div>
+
+      <ul class="legend-list">
+        <li><span class="dot" style="background:var(--torso)"></span><b>\(\theta\)（体幹前傾角）</b>：鉛直上向き軸と体幹 \(H \to S\) がなす角（前傾が＋）。</li>
+        <li><span class="dot" style="background:#64748b"></span><b>\(\varphi\)・\(\psi\)（\(H\) 周りの補助角）</b>：水平線と直線 \(HG\) がなす仰角が \(\varphi\)、体幹 \(HS\) と \(HG\) の内角が \(\psi\)（水平基準から \(\theta + \psi + \varphi = 90^\circ\)）。</li>
+        <li><span class="dot" style="background:var(--chord)"></span><b>\(\gamma\)（側面2D角 \(\angle HSG\)）</b>：真横の側面（\(YZ\) 平面）内で、体幹下向き \(S \to H\) と肩〜グリップ投影線 \(S \to G\) がなす角。</li>
+        <li><span class="dot" style="background:#7c3aed"></span><b>\(\delta_{\text{arm}}\)（肘曲げによるずれ角 \(\angle ESG\)）</b>：肘曲げ角 \(\beta\) によって上腕が投影線 \(S \to G\) より体幹側へ折り込まれる角度。</li>
+        <li><span class="dot" style="background:var(--arm)"></span><b>\(\alpha_{\text{2D}} / \alpha_{\text{3D}}\)（肩関節屈曲角）</b>：側面図上の2D上腕角が \(\alpha_{\text{2D}} = \gamma - \delta_{\text{arm}}\)、横開き \(\Delta w\) を含めた3D空間角 \(\gamma_{\text{3D}}\) に基づく実角度が \(\alpha_{\text{3D}} = \gamma_{\text{3D}} - \delta_{\text{arm}}\) です。</li>
+        <li><span class="dot" style="background:var(--space)"></span><b>\(\alpha - \theta\)（空間上腕角）</b>：鉛直下向き軸から見た空間内での上腕の振り出し角（体幹の前傾 \(\theta\) のぶん肩が前方へ傾くため、\(\alpha\) から \(\theta\) を引いた値が鉛直基準の角度になります）。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+const PRESETS = {
+  "CBR1000RR-R": { l: 685, a: 680, b: 27,  beta: 35 },
+  "XSR900GP":    { l: 690, a: 611, b: 49,  beta: 35 },
+  "Ninja 400":   { l: 710, a: 474, b: 117, beta: 35 },
+  "CB400SF":     { l: 745, a: 515, b: 255, beta: 35 },
+  "V-Strom 800": { l: 975, a: 469, b: 292, beta: 35 },
+  "BOLT":        { l: 830, a: 584, b: 353, beta: 35 },
+  "SEROW 250":   { l: 805, a: 313, b: 260, beta: 35 },
+};
+
+const L1_SEAT = 585.0, Lu = 315.0, Lf = 335.0, WS_SH = 390.0, WS_OFF = 140.0;
+
+function deg(rad) { return rad * 180 / Math.PI; }
+function rad(d) { return d * Math.PI / 180; }
+
+function solveIK(l, a, b, betaDeg, hHipBase = 80.0, riderH = 175.0) {
+  const s = riderH / 175.0;
+  const hHip = hHipBase * s;
+  const L1 = (L1_SEAT - hHipBase) * s;
+  const LuScaled = Lu * s;
+  const LfScaled = Lf * s;
+  const WsScaled = WS_SH * s + WS_OFF;
+  const bEff = b - hHip;
+  const beta = rad(betaDeg);
+  const L2 = Math.sqrt(LuScaled*LuScaled + LfScaled*LfScaled - 2*LuScaled*LfScaled*Math.cos(Math.PI - beta));
+  const dz = (l - WsScaled) / 2;
+  const L2p = Math.sqrt(Math.max(1e-6, L2*L2 - dz*dz));
+  const r = Math.sqrt(a*a + bEff*bEff);
+  const phi = Math.atan2(bEff, a);
+  const cosPsi = Math.max(-1, Math.min(1, (L1*L1 + r*r - L2p*L2p) / (2*L1*r)));
+  const psi = Math.acos(cosPsi);
+  const theta = Math.PI/2 - (phi + psi);
+
+  const cosGamma = Math.max(-1, Math.min(1, (L1*L1 + L2p*L2p - r*r) / (2*L1*L2p)));
+  const gamma = Math.acos(cosGamma);
+  const delta = Math.asin(Math.min(1, LfScaled * Math.sin(beta) / L2));
+  const alphaDown = gamma - delta;
+  const alphaUp = gamma + delta;
+  const spaceArm = alphaDown - theta;
+
+  // 3D angle between torso (z=0) and 3D S->G vector
+  const cosGamma3D = Math.max(-1, Math.min(1, (L2p / L2) * cosGamma));
+  const gamma3D = Math.acos(cosGamma3D);
+  const alpha3D = gamma3D - delta;
+
+  // Coordinates in sagittal mm (Seat surface = y=0; H at (0, hHip))
+  const H_pt = { x: 0, y: hHip };
+  const S = { x: L1 * Math.sin(theta), y: hHip + L1 * Math.cos(theta) };
+  const G = { x: a, y: b };
+
+  const angSH = Math.atan2(H_pt.y - S.y, H_pt.x - S.x);
+  const angSG = Math.atan2(G.y - S.y, G.x - S.x);
+  const Lu_p = LuScaled * (L2p / L2);
+  const E_down = {
+    x: S.x + Lu_p * Math.cos(angSH + alphaDown),
+    y: S.y + Lu_p * Math.sin(angSH + alphaDown)
+  };
+  const E_up = {
+    x: S.x + Lu_p * Math.cos(angSH + alphaUp),
+    y: S.y + Lu_p * Math.sin(angSH + alphaUp)
+  };
+
+  return {
+    L1, bEff, hHip, WsScaled, riderH, L2, L2p, dz, r, phi, psi, theta, gamma, delta,
+    alphaDown, alphaUp, spaceArm, gamma3D, alpha3D,
+    H_pt, S, G, E_down, E_up, angSH, angSG
+  };
+}
+
+function svgEl(tag, attrs, textContent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  if (textContent !== undefined) el.textContent = textContent;
+  return el;
+}
+
+// Draw angle sector arc in SVG coords (where y goes down, so we pass SVG pixel center & math angles)
+function addAngleArc(svg, cx, cy, radius, ang1Math, ang2Math, color, label, labelRadiusOffset = 16, fillAlpha = 0.14) {
+  // Ensure shortest arc or directed arc from ang1Math to ang2Math
+  let a1 = ang1Math, a2 = ang2Math;
+  let diff = a2 - a1;
+  while (diff > Math.PI) diff -= 2 * Math.PI;
+  while (diff < -Math.PI) diff += 2 * Math.PI;
+  const sweep = diff >= 0 ? 0 : 1; // SVG y is flipped, so positive math angle is counter-clockwise => sweep=0
+
+  const x1 = cx + radius * Math.cos(a1);
+  const y1 = cy - radius * Math.sin(a1);
+  const x2 = cx + radius * Math.cos(a1 + diff);
+  const y2 = cy - radius * Math.sin(a1 + diff);
+
+  const largeArc = Math.abs(diff) > Math.PI ? 1 : 0;
+  const pathD = `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} ${sweep} ${x2} ${y2} Z`;
+  svg.appendChild(svgEl("path", { d: pathD, fill: color, "fill-opacity": fillAlpha, stroke: "none" }));
+
+  const arcD = `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} ${sweep} ${x2} ${y2}`;
+  svg.appendChild(svgEl("path", { d: arcD, fill: "none", stroke: color, "stroke-width": 2.2 }));
+
+  if (label) {
+    const amid = a1 + diff / 2;
+    const lr = radius + labelRadiusOffset;
+    const lx = cx + lr * Math.cos(amid);
+    const ly = cy - lr * Math.sin(amid);
+    svg.appendChild(svgEl("text", {
+      x: lx, y: ly + 4,
+      "text-anchor": "middle",
+      "font-size": "12.5",
+      "font-weight": "bold",
+      fill: color
+    }, label));
+  }
+}
+
+function render() {
+  const l = +document.getElementById("rng_l").value;
+  const a = +document.getElementById("rng_a").value;
+  const b = +document.getElementById("rng_b").value;
+  const beta = +document.getElementById("rng_beta").value;
+  const hHipBase = +document.getElementById("rng_hhip").value;
+  const riderH = +document.getElementById("rng_rider").value || 175;
+  const showSpace = document.getElementById("chkSpace").checked;
+
+  const res = solveIK(l, a, b, beta, hHipBase, riderH);
+  const hHip = res.hHip;
+
+  document.getElementById("lbl_l").textContent = `${Number(l.toFixed(1))} mm`;
+  document.getElementById("lbl_a").textContent = `${Number(a.toFixed(1))} mm`;
+  document.getElementById("lbl_b").textContent = `${b >= 0 ? "+" : ""}${Number(b.toFixed(1))} mm`;
+  document.getElementById("lbl_beta").textContent = `${beta}°`;
+  document.getElementById("lbl_hhip").textContent = riderH === 175 ? `${hHipBase} mm` : `${hHipBase}→${hHip.toFixed(0)} mm`;
+  document.getElementById("lbl_rider").textContent = `${riderH} cm`;
+
+  // --- 1. Sagittal SVG ---
+  const svg = document.getElementById("svgSagittal");
+  svg.innerHTML = "";
+  const scale = 0.56;
+  const ox = 205, oy = 415; // Seat level y=0 in SVG
+  const toSvg = (p) => ({ x: ox + p.x * scale, y: oy - p.y * scale });
+
+  const Seat = toSvg({ x: 0, y: 0 });
+  const H = toSvg(res.H_pt);
+  const S = toSvg(res.S);
+  const G = toSvg(res.G);
+  const Ed = toSvg(res.E_down);
+
+  // Axes & reference lines
+  // Horizontal line y=0 (seat level) & hip horizontal reference
+  svg.appendChild(svgEl("line", { x1: 60, y1: Seat.y, x2: 635, y2: Seat.y, stroke: "#cbd5e1", "stroke-dasharray": "4,4", "stroke-width": 1.2 }));
+  svg.appendChild(svgEl("text", { x: 64, y: Seat.y + 15, "font-size": 11, fill: "#64748b" }, "シート座面 (b=0)"));
+  if (hHip > 0) {
+    svg.appendChild(svgEl("line", { x1: Seat.x, y1: Seat.y, x2: H.x, y2: H.y, stroke: "#64748b", "stroke-width": 3, "stroke-dasharray": "3,2" }));
+    svg.appendChild(svgEl("line", { x1: 110, y1: H.y, x2: 430, y2: H.y, stroke: "#e2e8f0", "stroke-dasharray": "3,3", "stroke-width": 1.0 }));
+  }
+
+  // Vertical upward line from H (theta reference)
+  svg.appendChild(svgEl("line", { x1: H.x, y1: Seat.y + 12, x2: H.x, y2: 35, stroke: "#94a3b8", "stroke-dasharray": "5,4", "stroke-width": 1.4 }));
+  svg.appendChild(svgEl("text", { x: H.x - 6, y: 30, "text-anchor": "end", "font-size": 11, fill: "#64748b" }, "鉛直軸"));
+
+  // Vertical downward line from S (space arm reference)
+  if (showSpace) {
+    svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: S.x, y2: S.y + 195, stroke: "#d97706", "stroke-dasharray": "4,4", "stroke-width": 1.3, opacity: 0.7 }));
+  }
+
+  // H-G chord & phi/psi
+  svg.appendChild(svgEl("line", { x1: H.x, y1: H.y, x2: G.x, y2: G.y, stroke: "#94a3b8", "stroke-dasharray": "3,3", "stroke-width": 1.4 }));
+
+  // Angle arcs at H: theta (from pi/2 to pi/2 - theta), phi (from 0 to phi), psi (from phi to pi/2 - theta)
+  addAngleArc(svg, H.x, H.y, 75, Math.PI/2, Math.PI/2 - res.theta, "#2563eb", `θ=${deg(res.theta).toFixed(1)}°`, 22, 0.16);
+  addAngleArc(svg, H.x, H.y, 118, 0, res.phi, "#64748b", `φ=${deg(res.phi).toFixed(1)}°`, 24, 0.10);
+  addAngleArc(svg, H.x, H.y, 92, res.phi, Math.PI/2 - res.theta, "#0284c7", `ψ`, 14, 0.08);
+
+  // S-G effective arm chord
+  svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: G.x, y2: G.y, stroke: "#0d9488", "stroke-dasharray": "6,4", "stroke-width": 2.0 }));
+
+  // Angles at S: gamma, alphaDown, delta_arm, spaceArm
+  addAngleArc(svg, S.x, S.y, 95, res.angSH, res.angSG, "#0d9488", `γ=${deg(res.gamma).toFixed(1)}°`, 22, 0.10);
+  addAngleArc(svg, S.x, S.y, 68, res.angSH, res.angSH + res.alphaDown, "#dc2626", `α_2D=${deg(res.alphaDown).toFixed(1)}°`, 22, 0.18);
+  addAngleArc(svg, S.x, S.y, 115, res.angSH + res.alphaDown, res.angSG, "#7c3aed", `δ=${deg(res.delta).toFixed(1)}°`, 18, 0.12);
+  if (showSpace) {
+    addAngleArc(svg, S.x, S.y, 138, -Math.PI/2, res.angSH + res.alphaDown, "#d97706", `(α-θ)_2D=${deg(res.spaceArm).toFixed(1)}°`, 24, 0.10);
+  }
+
+  // Torso link H-S
+  svg.appendChild(svgEl("line", { x1: H.x, y1: H.y, x2: S.x, y2: S.y, stroke: "#2563eb", "stroke-width": 6, "stroke-linecap": "round" }));
+  // Elbow-down Upper arm S-Ed & Forearm Ed-G
+  svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: Ed.x, y2: Ed.y, stroke: "#dc2626", "stroke-width": 5, "stroke-linecap": "round" }));
+  svg.appendChild(svgEl("line", { x1: Ed.x, y1: Ed.y, x2: G.x, y2: G.y, stroke: "#ef4444", "stroke-width": 4.5, "stroke-linecap": "round" }));
+
+  // Elbow bend angle beta indicator at Ed
+  const angSE = Math.atan2(res.E_down.y - res.S.y, res.E_down.x - res.S.x);
+  const angEG = Math.atan2(res.G.y - res.E_down.y, res.G.x - res.E_down.x);
+  const extX = Ed.x + 48 * Math.cos(angSE), extY = Ed.y - 48 * Math.sin(angSE);
+  svg.appendChild(svgEl("line", { x1: Ed.x, y1: Ed.y, x2: extX, y2: extY, stroke: "#ef4444", "stroke-dasharray": "3,3", "stroke-width": 1.3 }));
+  addAngleArc(svg, Ed.x, Ed.y, 32, angSE, angEG, "#b91c1c", `β=${beta}°`, 17, 0.16);
+
+  // Joints
+  for (const [pt, col, lbl, dx, dy] of [
+    [H, "#1e40af", hHip > 0 ? `H (股関節 +${Math.round(hHip)})` : "H (ヒップ)", -12, 18],
+    [S, "#1d4ed8", "S (肩)", -14, -12],
+    [Ed, "#b91c1c", "E (肘・下)", -10, 20],
+    [G, "#0f766e", "G (グリップ)", 10, -8],
+  ]) {
+    svg.appendChild(svgEl("circle", { cx: pt.x, cy: pt.y, r: 6, fill: "#fff", stroke: col, "stroke-width": 2.8 }));
+    svg.appendChild(svgEl("text", { x: pt.x + dx, y: pt.y + dy, "font-size": 12.5, "font-weight": "bold", fill: col }, lbl));
+  }
+
+  // Dimension labels a, b
+  svg.appendChild(svgEl("text", { x: (Seat.x + G.x)/2, y: Seat.y + 34, "text-anchor": "middle", "font-size": 11.5, fill: "#334155" }, `前方距離 a = ${a} mm`));
+  svg.appendChild(svgEl("line", { x1: Seat.x, y1: Seat.y + 22, x2: G.x, y2: Seat.y + 22, stroke: "#94a3b8", "stroke-width": 1.2 }));
+
+  // --- 2. Top-down 3D Projection SVG ---
+  const svgTop = document.getElementById("svgTop");
+  svgTop.innerHTML = "";
+  const tScale = 0.27;
+  const tx0 = 115, tyMid = 170;
+  // Torso centerline
+  svgTop.appendChild(svgEl("line", { x1: 20, y1: tyMid, x2: 500, y2: tyMid, stroke: "#cbd5e1", "stroke-dasharray": "4,4", "stroke-width": 1.2 }));
+  svgTop.appendChild(svgEl("text", { x: 24, y: tyMid - 6, "font-size": 10.5, fill: "#64748b" }, "車体中心線"));
+
+  // Shoulder span Ws=530 -> half=265 (symmetric around centerline)
+  const zS = (res.WsScaled / 2) * tScale;
+  const zG = ((res.WsScaled / 2) + res.dz) * tScale;
+  const sX = tx0 + res.S.x * tScale;
+  const gX = tx0 + res.G.x * tScale;
+  const hX = tx0;
+
+  // Draw shoulders (left/right)
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid - zS, x2: sX, y2: tyMid + zS, stroke: "#2563eb", "stroke-width": 4 }));
+  // Sagittal projection line (shadow on sagittal plane at z = zS)
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid - zS, x2: gX, y2: tyMid - zS, stroke: "#0d9488", "stroke-dasharray": "5,4", "stroke-width": 2.2 }));
+  svgTop.appendChild(svgEl("text", { x: (sX + gX)/2, y: tyMid - zS + 14, "text-anchor": "middle", "font-size": 11, fill: "#0d9488", "font-weight": "bold" }, `側面投影 L2_proj = ${res.L2p.toFixed(1)} mm`));
+
+  // Actual 3D arm S->G (both sides)
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid - zS, x2: gX, y2: tyMid - zG, stroke: "#dc2626", "stroke-width": 3.5 }));
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid + zS, x2: gX, y2: tyMid + zG, stroke: "#dc2626", "stroke-width": 2.2, opacity: 0.55 }));
+  svgTop.appendChild(svgEl("text", { x: (sX + gX)/2, y: tyMid - zG - 10, "text-anchor": "middle", "font-size": 11, fill: "#dc2626", "font-weight": "bold" }, `実長 L2 = ${res.L2.toFixed(1)} mm`));
+
+  // Handlebar line
+  svgTop.appendChild(svgEl("line", { x1: gX, y1: tyMid - zG, x2: gX, y2: tyMid + zG, stroke: "#334155", "stroke-width": 4, "stroke-linecap": "round" }));
+
+  // Delta z brace
+  svgTop.appendChild(svgEl("line", { x1: gX, y1: tyMid - zS, x2: gX, y2: tyMid - zG, stroke: "#7c3aed", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("text", { x: gX + 8, y: tyMid - (zS + zG)/2 + 4, "font-size": 11, fill: "#7c3aed", "font-weight": "bold" }, `Δw=${res.dz.toFixed(1)} mm`));
+
+  // Torso H->S in top view
+  svgTop.appendChild(svgEl("line", { x1: hX, y1: tyMid, x2: sX, y2: tyMid, stroke: "#2563eb", "stroke-width": 4 }));
+  svgTop.appendChild(svgEl("circle", { cx: hX, cy: tyMid, r: 4.5, fill: "#fff", stroke: "#1e40af", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("circle", { cx: sX, cy: tyMid - zS, r: 4.5, fill: "#fff", stroke: "#1d4ed8", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("circle", { cx: gX, cy: tyMid - zG, r: 4.5, fill: "#fff", stroke: "#0f766e", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("text", { x: hX, y: tyMid + 16, "text-anchor": "middle", "font-size": 11, fill: "#1e40af" }, "H"));
+  svgTop.appendChild(svgEl("text", { x: sX - 10, y: tyMid - zS - 7, "font-size": 11, fill: "#1d4ed8" }, "S"));
+  svgTop.appendChild(svgEl("text", { x: gX + 8, y: tyMid - zG - 4, "font-size": 11, fill: "#0f766e" }, "G"));
+
+  // Metrics
+  const box = document.getElementById("metricsBox");
+  const diff3D = deg(res.gamma3D) - deg(res.gamma);
+  box.innerHTML = `
+    <div class="metric"><div class="k">体幹前傾角 \\(\\theta\\)</div><div class="v" style="color:var(--torso)">${deg(res.theta).toFixed(1)}°</div></div>
+    <div class="metric"><div class="k">3D肩関節屈曲角 \\(\\alpha_{\\text{3D}}\\,(\\gamma_{\\text{3D}} - \\delta)\\)</div><div class="v" style="color:var(--arm)">${deg(res.alpha3D).toFixed(1)}° <span style="font-size:0.78rem;color:#64748b">(2D: ${deg(res.alphaDown).toFixed(1)}°)</span></div></div>
+    <div class="metric"><div class="k">空間上腕角 \\((\\alpha_{\\text{3D}} - \\theta)\\)</div><div class="v" style="color:var(--space)">${deg(res.alpha3D - res.theta).toFixed(1)}°</div></div>
+    <div class="metric"><div class="k">2D \\(\\gamma\\) vs 3D \\(\\gamma_{\\text{3D}}\\)（差）</div><div class="v" style="color:var(--chord)">${deg(res.gamma).toFixed(2)}° → ${deg(res.gamma3D).toFixed(2)}° (+${diff3D.toFixed(2)}°)</div></div>
+  `;
+  if (window.renderKatexIn) window.renderKatexIn(box);
+}
+
+document.querySelectorAll("button.preset").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button.preset").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    const p = PRESETS[btn.dataset.model];
+    document.getElementById("rng_l").value = p.l;
+    document.getElementById("rng_a").value = p.a;
+    document.getElementById("rng_b").value = p.b;
+    document.getElementById("rng_beta").value = p.beta;
+    render();
+  });
+});
+
+["rng_l", "rng_a", "rng_b", "rng_beta", "rng_hhip", "rng_rider", "chkSpace"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    if (id.startsWith("rng_") && id !== "rng_hhip" && id !== "rng_rider") {
+      document.querySelectorAll("button.preset").forEach(b => b.classList.remove("active"));
+    }
+    render();
+  });
+});
+
+// Support URL query params (?model=...&l=...&a=...&b=...&beta=...&hhip=...&rider=...)
+(function applyQueryParams() {
+  const params = new URLSearchParams(window.location.search);
+  const qModel = params.get("model");
+  const ql = params.get("l");
+  const qa = params.get("a");
+  const qb = params.get("b");
+  const qbeta = params.get("beta");
+  const qhhip = params.get("hhip");
+  const qrider = params.get("rider");
+  if (ql !== null && qa !== null && qb !== null) {
+    document.querySelectorAll("button.preset").forEach(b => {
+      b.classList.toggle("active", qModel && b.dataset.model === qModel);
+    });
+    document.getElementById("rng_l").value = Number(ql);
+    document.getElementById("rng_a").value = Number(qa);
+    document.getElementById("rng_b").value = Number(qb);
+    if (qbeta !== null) document.getElementById("rng_beta").value = Number(qbeta);
+    if (qhhip !== null) document.getElementById("rng_hhip").value = Math.round(Number(qhhip));
+    if (qrider !== null) document.getElementById("rng_rider").value = Math.round(Number(qrider));
+    if (qModel) {
+      const badge = document.getElementById("customModelBadge");
+      badge.textContent = qModel;
+      badge.style.display = "inline-block";
+    }
+  }
+})();
+
+render();
+</script>
+</body>
+</html>

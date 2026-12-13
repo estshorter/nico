@@ -1,0 +1,1984 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>バイク乗車姿勢 統合データ表（0.03t版 × 0.23t版 比較）</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #dce3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-soft: #eff6ff;
+    --m003: #475569;
+    --m023: #0f766e;
+    --m023-soft: #f0fdfa;
+    --neg: #0369a1;
+    --neg-bg: #e0f2fe;
+    --warn: #b91c1c;
+    --up: #15803d;
+    --down: #b45309;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 18px;
+    font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 1480px; margin: 0 auto; }
+  h1 { font-size: 1.4rem; margin: 0 0 6px 0; }
+  .subtitle {
+    color: var(--muted);
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    margin-bottom: 14px;
+  }
+  .formula-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .formula-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.84rem;
+    background: #fafcff;
+  }
+  .formula-box.m023 {
+    border-color: #99f6e4;
+    background: var(--m023-soft);
+  }
+  .formula-title {
+    font-weight: bold;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: bold;
+  }
+  .badge-003 { background: #e2e8f0; color: #334155; }
+  .badge-023 { background: #ccfbf1; color: #0f766e; }
+  .badge-jp { background: #dbeafe; color: #1d4ed8; }
+  .badge-int { background: #fce7f3; color: #be185d; }
+  .badge-ref { background: #fef3c7; color: #b45309; }
+  .badge-add { background: #e2e8f0; color: #475569; }
+  .badge-ss { background: #fee2e2; color: #b91c1c; }
+  .badge-cafe { background: #ffedd5; color: #c2410c; }
+  .badge-tourer { background: #dbeafe; color: #1d4ed8; }
+  .badge-naked { background: #d1fae5; color: #047857; }
+  .badge-adv { background: #cffafe; color: #0e7490; }
+  .badge-off { background: #ede9fe; color: #6d28d9; }
+  .badge-cruiser { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+  .summary-pill {
+    font-size: 0.8rem;
+    color: #334155;
+    background: #f1f5f9;
+    border-radius: 999px;
+    padding: 4px 11px;
+    font-weight: bold;
+  }
+  details.formula-details {
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #475569;
+  }
+  details.formula-details summary {
+    cursor: pointer;
+    font-weight: bold;
+    color: #334155;
+  }
+
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .control-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+  }
+  .control-label {
+    font-size: 0.82rem;
+    font-weight: bold;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  button.btn {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    transition: all 0.14s;
+  }
+  button.btn:hover { border-color: var(--accent); color: var(--accent); }
+  button.btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    font-weight: bold;
+  }
+  .genre-sym { margin-right: 4px; font-size: 0.92em; line-height: 1; }
+  button.btn.active .genre-sym {
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 4px;
+    padding: 0 3px;
+  }
+  button.btn.active-023 {
+    background: var(--m023);
+    color: #fff;
+    border-color: var(--m023);
+    font-weight: bold;
+  }
+  input[type="text"] {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-family: inherit;
+    min-width: 220px;
+  }
+  input[type="text"]:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  label.check-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: auto;
+    max-height: 74vh;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: #f1f5f9;
+    color: #0f172a;
+    border-bottom: 2px solid var(--border);
+    border-right: 1px solid #e2e8f0;
+    padding: 7px 8px;
+    text-align: center;
+    font-weight: bold;
+    cursor: pointer;
+    user-select: none;
+  }
+  thead tr.sub-head th {
+    top: 31px;
+    z-index: 2;
+    font-size: 0.76rem;
+    background: #f8fafc;
+    padding: 5px 8px;
+  }
+  thead th:hover { background: #e2e8f0; }
+  thead th.no-sort { cursor: default; }
+  thead th.no-sort:hover { background: #f1f5f9; }
+  th.sort-asc::after { content: " ▲"; font-size: 0.7rem; color: var(--accent); }
+  th.sort-desc::after { content: " ▼"; font-size: 0.7rem; color: var(--accent); }
+
+  tbody td {
+    border-bottom: 1px solid #edf2f7;
+    border-right: 1px solid #f1f5f9;
+    padding: 6px 8px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  tbody tr:hover td { background: #f8fafc; }
+  td.left { text-align: left; }
+  td.center { text-align: center; }
+  td.model-col {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+    font-weight: bold;
+    text-align: left;
+    border-right: 2px solid var(--border);
+  }
+  tbody tr:hover td.model-col { background: #f8fafc; }
+  thead th.sticky-left {
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    border-right: 2px solid var(--border);
+  }
+
+  .col-023 { background: #f5fbfa; font-weight: bold; color: #0f524c; }
+  tbody tr:hover td.col-023 { background: #e6f7f4; }
+  .col-neg { background: var(--neg-bg) !important; color: var(--neg) !important; font-weight: bold; }
+  .col-high { color: var(--warn); font-weight: bold; }
+  .diff-val { color: #64748b; font-size: 0.78rem; }
+  .shift-up { color: var(--up); font-weight: bold; font-size: 0.78rem; }
+  .shift-down { color: var(--down); font-weight: bold; font-size: 0.78rem; }
+  .shift-zero { color: #94a3b8; font-size: 0.78rem; }
+
+  .pub-note {
+    font-size: 0.68rem;
+    color: #94a3b8;
+    margin-left: 2px;
+    cursor: help;
+  }
+  .footer-note {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  code {
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 0.82em;
+  }
+
+  button.model-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    font-weight: bold;
+    color: #1d4ed8;
+    cursor: pointer;
+    text-align: left;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  button.model-btn:hover {
+    text-decoration: underline;
+    color: #1e40af;
+  }
+  button.model-btn .diag-ico {
+    font-size: 0.72rem;
+    color: #64748b;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 4px;
+    padding: 0 4px;
+    line-height: 1.35;
+  }
+
+  /* Modal Overlay */
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(2px);
+    padding: 18px;
+    overflow-y: auto;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-dialog {
+    background: #f6f8fb;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    width: 100%;
+    max-width: 1280px;
+    margin: auto;
+    padding: 16px 18px;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+  }
+  .modal-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .modal-title {
+    font-size: 1.2rem;
+    font-weight: bold;
+  }
+  .modal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .modal-grid {
+    display: grid;
+    grid-template-columns: 1.22fr 1fr;
+    gap: 14px;
+  }
+  @media (max-width: 980px) { .modal-grid { grid-template-columns: 1fr; } }
+  .diag-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .diag-card h3 {
+    font-size: 0.98rem;
+    margin: 0 0 8px 0;
+    border-left: 4px solid var(--accent);
+    padding-left: 8px;
+  }
+  .diag-svg {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #fcfdff;
+    border: 1px solid #eef2f7;
+    border-radius: 8px;
+  }
+  .diag-svg text {
+    paint-order: stroke fill;
+    stroke: #fcfdff;
+    stroke-width: 4.5px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .diag-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (max-width: 900px) { .diag-controls { grid-template-columns: repeat(2, 1fr); } }
+  .diag-ctrl {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .diag-ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    font-weight: bold;
+    margin-bottom: 3px;
+  }
+  .diag-ctrl input[type="range"] { width: 100%; }
+  .diag-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .diag-metric {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 10px;
+  }
+  .diag-metric .k { font-size: 0.74rem; color: var(--muted); }
+  .diag-metric .v { font-size: 1.02rem; font-weight: bold; margin-top: 1px; }
+  .diag-legend {
+    margin: 10px 0 0 0;
+    padding-left: 16px;
+    font-size: 0.78rem;
+    color: #334155;
+  }
+  .diag-legend li { margin-bottom: 4px; }
+
+  /* View Tabs & Interactive Scatter Map */
+  .view-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .view-tabs .btn.active {
+    background: #0f172a;
+    border-color: #0f172a;
+    color: #fff;
+  }
+  .scatter-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    margin-bottom: 14px;
+  }
+  .scatter-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .scatter-wrap {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    background: #fcfdff;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+  }
+  .scatter-svg {
+    width: 100%;
+    max-height: 600px;
+    height: auto;
+    display: block;
+  }
+  .scatter-svg text.pt-lbl {
+    paint-order: stroke fill;
+    stroke: #ffffff;
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .scatter-pt { cursor: pointer; }
+  .scatter-pt:hover .pt-shape, .scatter-pt.is-linked-hover .pt-shape { stroke: #0f172a; stroke-width: 2.4; }
+  .scatter-pt .pt-hover-ring { display: none; pointer-events: none; }
+  .scatter-pt.is-linked-hover .pt-hover-ring { display: block; }
+  .scatter-grid-both {
+    display: grid;
+    grid-template-columns: 1.36fr 1fr;
+    gap: 10px;
+    padding: 8px;
+  }
+  .scatter-grid-single {
+    display: grid;
+    grid-template-columns: 1fr;
+    padding: 6px;
+  }
+  @media (max-width: 1050px) {
+    .scatter-grid-both { grid-template-columns: 1fr; }
+  }
+  .scatter-tooltip {
+    position: absolute;
+    pointer-events: none;
+    display: none;
+    z-index: 20;
+    background: rgba(15, 23, 42, 0.94);
+    color: #f8fafc;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    line-height: 1.45;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    min-width: 215px;
+    max-width: 280px;
+  }
+  .scatter-tooltip .tt-title { font-weight: bold; font-size: 0.88rem; margin-bottom: 3px; color: #fff; }
+  .scatter-tooltip .tt-sub { color: #cbd5e1; font-size: 0.72rem; margin-bottom: 4px; }
+  .scatter-tooltip .tt-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .scatter-tooltip .tt-hint { margin-top: 4px; color: #93c5fd; font-size: 0.7rem; }
+  .formula-eq {
+    margin: 6px 0 8px;
+    padding: 6px 8px;
+    background: rgba(255, 255, 255, 0.72);
+    border-radius: 6px;
+    overflow-x: auto;
+    font-size: 0.96rem;
+  }
+  .formula-eq .katex-display { margin: 0.15em 0; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script>
+  window.renderKatexIn = function(root) {
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(root || document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "svg", "option"],
+        throwOnError: false
+      });
+    }
+  };
+  document.addEventListener("DOMContentLoaded", function() { window.renderKatexIn(document.body); });
+</script>
+</head>
+<body>
+<div class="container">
+  <h1>バイク乗車姿勢 統合データ表（0.03t版 × 0.23t版 比較）</h1>
+  <div class="subtitle">
+    全113車種（動画本編の2024年時点107車種 ＋ 2025年以降の追加6車種）について、3D 2リンクモデルによる各角度（\(\theta,\ \alpha,\ \alpha-\theta,\ \beta_{\text{req}}\)）と腕伸展率 \(w(t)\)（0.03t版／0.23t版）を比較する一覧表です。列見出しのクリックで並び替え、<strong>車種名のクリックで姿勢の角度図解が開きます</strong>。
+    <span style="margin-left:10px;"><a href="index.html" style="color:#2563eb;font-weight:bold;text-decoration:underline;">← 第19回補足トップへ</a></span>
+    <span style="margin-left:10px;"><a href="width_nonlinearity_guide.html" style="color:#2563eb;font-weight:bold;text-decoration:underline;">↗ 幅の2乗非線形解説</a></span>
+    <span style="margin-left:10px;"><a href="model_derivation.html" style="color:#2563eb;font-weight:bold;text-decoration:underline;">↗ モデルの計算式・導出</a></span>
+  </div>
+
+  <div class="card controls">
+    <div class="control-row">
+      <div class="control-group">
+        <span class="control-label">検索:</span>
+        <input type="text" id="searchInput" placeholder="車種名・ジャンルで絞り込み（例: CBR, クルーザー）" />
+      </div>
+      <div class="control-group">
+        <button class="btn" id="csvBtn">表示データをCSV保存</button>
+        <span class="summary-pill" id="summaryInline">-</span>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-group" id="genreBtns">
+        <span class="control-label">ジャンル:</span>
+        <button class="btn active" data-genre="ALL">すべて (113)</button>
+        <button class="btn" data-genre="SS"><span class="genre-sym" style="color:#ef4444;">●</span>SS (25)</button>
+        <button class="btn" data-genre="カフェ"><span class="genre-sym" style="color:#f97316;">●</span>カフェ (9)</button>
+        <button class="btn" data-genre="ツアラー"><span class="genre-sym" style="color:#3b82f6;">●</span>ツアラー (19)</button>
+        <button class="btn" data-genre="ネイキッド"><span class="genre-sym" style="color:#10b981;">●</span>ネイキッド (39)</button>
+        <button class="btn" data-genre="ADV"><span class="genre-sym" style="color:#06b6d4;">●</span>ADV (15)</button>
+        <button class="btn" data-genre="オフ"><span class="genre-sym" style="color:#8b5cf6;">◆</span>オフ (2)</button>
+        <button class="btn" data-genre="クルーザー"><span class="genre-sym" style="color:#d97706;">★</span>クルーザー (4)</button>
+      </div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-group" id="singleHeightBtns">
+        <span class="control-label">身長(cm):</span>
+        <button class="btn" data-h="185">185</button>
+        <button class="btn" data-h="180">180</button>
+        <button class="btn active" data-h="175">175</button>
+        <button class="btn" data-h="170">170</button>
+        <button class="btn" data-h="165">165</button>
+        <button class="btn" data-h="160">160</button>
+        <button class="btn" data-h="155">155</button>
+        <button class="btn" data-h="150">150</button>
+      </div>
+
+      <div class="control-group" id="betaBtns">
+        <span class="control-label">肘曲げ β:</span>
+        <button class="btn" data-beta="0">0°</button>
+        <button class="btn" data-beta="15">15°</button>
+        <button class="btn" data-beta="25">25°</button>
+        <button class="btn active" data-beta="35" title="標準 35°（ISO 11226 推奨中央値）">35° (標準)</button>
+        <button class="btn" data-beta="45">45°</button>
+        <button class="btn" data-beta="60">60°</button>
+        <button class="btn" data-beta="75">75°</button>
+        <button class="btn" data-beta="90">90°</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="view-tabs" id="viewModeBtns">
+    <span class="control-label">表示切替:</span>
+    <button class="btn active" data-view="both">📊 散布図 ＋ 📋 データ表（両方）</button>
+    <button class="btn" data-view="scatter">📊 散布図マップのみ</button>
+    <button class="btn" data-view="table">📋 データ表のみ</button>
+    <span style="font-size:0.78rem;color:var(--muted);">※ 散布図の点にマウスを乗せると車種名・全数値を確認でき、クリックで姿勢角度図解が開きます</span>
+  </div>
+
+  <div class="scatter-card" id="scatterSection">
+    <div class="scatter-toolbar">
+      <div class="control-group" id="scatterAxisBtns">
+        <span class="control-label">散布図:</span>
+        <button class="btn active" data-axis="both_axes">🧩 2枚同時表示 (θ×α ＋ a×b)</button>
+        <button class="btn" data-axis="theta_alpha">① 姿勢マップのみ (θ × α)</button>
+        <button class="btn" data-axis="a_b">② ハンドル座標のみ (a × b)</button>
+      </div>
+      <div class="control-group" id="scatterZoomBtns">
+        <span class="control-label">表示範囲:</span>
+        <button class="btn active" data-zoom="all">全体 (1:1等倍)</button>
+        <button class="btn" data-zoom="fit">絞込車種にフィット (1:1等倍)</button>
+      </div>
+      <label class="check-wrap" style="font-size:0.8rem;"><input type="checkbox" id="chkScatterA0" /> ハンドル座標 a の最小値を 0 mm（着座基準）から表示</label>
+      <div class="control-group" id="scatterLabelBtns">
+        <span class="control-label">ラベル:</span>
+        <button class="btn active" data-lbl="major">代表車種 (絞込時は全表示)</button>
+        <button class="btn" data-lbl="all">すべて表示</button>
+        <button class="btn" data-lbl="none">ホバー時のみ</button>
+      </div>
+    </div>
+    <div class="scatter-wrap" id="scatterWrap">
+      <div class="scatter-grid-both" id="scatterGrid">
+        <svg class="scatter-svg" id="scatterSvgTA" viewBox="0 0 740 500"></svg>
+        <svg class="scatter-svg" id="scatterSvgAB" viewBox="0 0 540 500"></svg>
+      </div>
+      <div class="scatter-tooltip" id="scatterTooltip"></div>
+    </div>
+  </div>
+
+  <div class="table-wrap" id="tableSection">
+    <table id="dataTable">
+      <thead id="tableHead"></thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    ※ 元となる前傾率％データ・基準図面座標の出典は <a href="https://www.youtube.com/@pentaro" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:bold;">https://www.youtube.com/@pentaro</a> です（メーカー公式全幅での補正および 3D 2リンクモデル算出値は本ページ独自の再計算値です）。<br />
+    ※ 本表の 0.03t版・0.23t版・Δ差（＝0.23t − 0.03t）は全車種ともメーカー公式全幅に基づく統一式で算出しています（元資料値と差がある XSR900GP・GSX-8T/8TT・Tenere 700 (2025)・GIXXER 150・V-Strom 250 はセルの「*」上で元資料値を確認可能。経緯は <a href="index.html#notes" style="color:#2563eb;font-weight:bold;">補足トップの諸元補正ノート</a> 参照）。<br />
+    ※ 3D 2リンクモデルの各角度は選択中の身長（標準 175cm）・肘曲げ角 \(\beta\)（標準 35°）・基準幅（\(W_s = 0.2229t + 140 = 530\,\text{mm}\)［肩幅 390 ＋ グリップ戻り 140］）・股関節高さ（\(h_{\text{hip}} = 80\,\text{mm}\)＠175cm）の算出値で、0.03t / 0.23t の切替とは独立しています（\(h_{\text{hip}}\) の変更検証は車種クリック後の詳細図解モーダルで可能です）。
+    <details class="formula-details">
+      <summary>計算式仕様（0.03t版 と 0.23t版 の違い）を表示</summary>
+      <div class="formula-grid" style="margin-top:8px;">
+        <div class="formula-box">
+          <div class="formula-title"><span class="badge badge-003">0.03t版</span> 元動画データ再現式</div>
+          <div class="formula-eq">\[ w(t) = \frac{\sqrt{\left(\dfrac{l - (200 + 0.03t)}{2}\right)^2 + a^2 + (0.3t - b)^2} - 0.3t}{0.3t} \times 100 \]</div>
+          簡易基準横幅 \(W_{\text{1D}} = 200 + 0.03t\)（175cm時 <strong>252.5 mm</strong>）。肩幅係数が成人の実測値（\(0.223t\) 前後）より小さいため、ハンドル幅が広い車種ほど値が高く算出されます。
+        </div>
+        <div class="formula-box m023">
+          <div class="formula-title"><span class="badge badge-023">0.23t版</span> 肩幅補正モデル</div>
+          <div class="formula-eq">\[ w(t) = \frac{\sqrt{\left(\dfrac{l - (200 + 0.23t)}{2}\right)^2 + a^2 + (0.3t - b)^2} - 0.3t}{0.3t} \times 100 \]</div>
+          簡易基準横幅 \(W_{\text{1D}} = 200 + 0.23t\)（175cm時 <strong>602.5 mm</strong>）。成人肩幅（約 402.5 mm）と元式踏襲のバーエンド余裕計 200 mm の和に対応し、マイナス値（水色）は直立腕長より余裕がある姿勢を示します。
+        </div>
+      </div>
+    </details>
+  </div>
+</div>
+
+<!-- Interactive Posture Angle Diagram Modal -->
+<div class="modal-backdrop" id="diagramModal" role="dialog" aria-modal="true" aria-labelledby="modalModelTitle">
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <span id="modalCatBadge"></span>
+        <span id="modalGenreBadge"></span>
+        <span class="modal-title" id="modalModelTitle">-</span>
+        <span id="modalReachBadge" style="font-size:0.82rem;color:#475569;"></span>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" id="modalPrevBtn" title="表示表の前の車種 (←キー)">◀ 前の車種</button>
+        <button class="btn" id="modalNextBtn" title="表示表の次の車種 (→キー)">次の車種 ▶</button>
+        <button class="btn" id="modalResetBtn">初期基準 (β=35°) に戻す</button>
+        <button class="btn" id="modalUprightBtn" style="display:none;">直立 θ=0° (β_req)</button>
+        <button class="btn" id="modalCloseBtn" style="background:#ef4444;color:#fff;border-color:#ef4444;font-weight:bold;">✕ 閉じる</button>
+      </div>
+    </div>
+
+    <div class="modal-grid">
+      <div class="diag-card">
+        <h3>1. 側面図（真横 YZ平面）：姿勢と主要角度</h3>
+        <svg class="diag-svg" id="svgModalSagittal" viewBox="0 0 680 430"></svg>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:0.8rem;">
+          <label class="check-wrap"><input type="checkbox" id="mChkSpace" /> 空間上腕角 (α − θ) を表示</label>
+          <label class="check-wrap"><input type="checkbox" id="mChkAux" /> 補助角 (γ, δ, φ, ψ) を表示</label>
+        </div>
+        <div class="diag-controls">
+          <div class="diag-ctrl">
+            <label><span>ハンドル幅 l</span><span id="mLbl_l">-</span></label>
+            <input type="range" id="mRng_l" min="650" max="1000" step="1" value="685" />
+          </div>
+          <div class="diag-ctrl">
+            <label><span>前方距離 a</span><span id="mLbl_a">-</span></label>
+            <input type="range" id="mRng_a" min="300" max="700" step="0.5" value="680" />
+          </div>
+          <div class="diag-ctrl">
+            <label><span>高さ b (+上/-下)</span><span id="mLbl_b">-</span></label>
+            <input type="range" id="mRng_b" min="-50" max="360" step="0.5" value="27" />
+          </div>
+          <div class="diag-ctrl">
+            <label><span>肘屈曲角 β</span><span id="mLbl_beta">-</span></label>
+            <input type="range" id="mRng_beta" min="0" max="95" step="0.1" value="35" />
+          </div>
+          <div class="diag-ctrl">
+            <label><span>股関節浮き h_hip</span><span id="mLbl_hhip">-</span></label>
+            <input type="range" id="mRng_hhip" min="0" max="120" step="5" value="80" />
+          </div>
+          <div class="diag-ctrl">
+            <label><span>体格身長</span><span id="mLbl_rider">-</span></label>
+            <input type="range" id="mRng_rider" min="150" max="185" step="5" value="175" />
+          </div>
+        </div>
+      </div>
+
+      <div class="diag-card">
+        <h3>2. 上面図（XY平面）＋ 2D vs 3D肩関節角</h3>
+        <svg class="diag-svg" id="svgModalTop" viewBox="0 0 520 295"></svg>
+        <div class="diag-metrics" id="mMetricsBox"></div>
+        <ul class="diag-legend">
+          <li><b style="color:#2563eb;">θ（体幹前傾角）</b>：鉛直上向き軸と体幹 <code>H→S</code> がなす角（後傾が −、前傾が ＋）。</li>
+          <li><b style="color:#dc2626;">α_3D（3D肩関節屈曲角）</b>：体幹に対する上腕の前方上げ角（横開き <code>Δw</code> を含む3D補正値）。</li>
+          <li><b style="color:#d97706;">α_3D − θ（空間上腕角）</b>：鉛直下向き軸から見た空間内での上腕の振り出し角。</li>
+          <li><b style="color:#b91c1c;">β（肘屈曲角）</b>：標準条件は 35°。到達可能車では「直立 θ=0°」ボタンで必要曲げ角を確認できます。</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const RAW_CSV = `category,rank,model,l_mm,a_mm,b_mm,method,p185,p180,p175,p170,p165,p160,p155,p150,theta_deg,alpha_deg,space_arm_deg,beta_req_deg
+JP,1,CBR1000RR-R,685,680.0,27.0,diagram,,,65.7,,,76.2,,,34.2,56.4,22.2,
+JP,2,YZF-R1,690,657.0,0.0,diagram,,,65.5,,,75.7,,,35.1,53.8,18.7,
+JP,3,YZF-R7,705,629.0,16.0,diagram,54.6,57.3,60.0,63.0,66.2,69.7,73.4,77.3,31.6,50.2,18.6,
+JP,4,ZX-10R,750,597.0,-5.0,diagram,,,59.3,,,68.6,,,32.0,47.0,15.1,
+JP,5,ZX-6R,710,575.0,-16.0,diagram,,,56.6,,,65.4,,,31.3,44.2,12.9,
+JP,6,XSR900GP,690,611.0,49.0,diagram,50.8,53.4,56.2,59.1,62.3,65.7,69.4,73.3,26.9,47.5,20.6,
+JP,7,CBR600RR,685,583.0,32.0,diagram,46.3,48.7,51.2,53.8,56.7,59.8,63.1,66.7,26.5,44.2,17.8,
+JP,8,HAYABUSA,735,580.0,49.0,diagram,45.3,47.6,50.1,52.8,55.7,58.9,62.2,65.9,24.9,44.2,19.3,
+JP,9,HAWK11,710,630.0,115.0,diagram,44.4,46.9,49.7,52.6,55.7,59.1,62.8,66.8,22.6,50.1,27.5,
+JP,10,SV650X,730,627.0,119.0,diagram,44.1,46.6,49.4,52.3,55.5,58.9,62.5,66.5,22.2,49.9,27.8,
+JP,11,CBR650R,750,617.0,116.0,diagram,43.5,46.0,48.7,51.7,54.8,58.1,61.8,65.7,21.8,48.9,27.1,
+JP,12,YZF-R125/15,725,568.0,46.0,diagram,43.8,46.1,48.5,51.1,54.0,57.0,60.3,63.8,24.2,42.7,18.5,
+JP,13,Ninja H2 SX,790,554.0,86.0,diagram,39.4,41.6,44.0,46.6,49.4,52.5,55.7,59.3,19.7,41.7,22.0,
+JP,14,CBR250RR,725,577.0,99.0,diagram,39.1,41.4,43.8,46.5,49.3,52.4,55.7,59.3,19.6,43.7,24.1,
+JP,15,GSX-R125,700,527.0,45.0,diagram,38.1,40.1,42.3,44.7,47.2,49.9,52.9,56.1,20.9,37.6,16.7,
+JP,16,ZX-25R,750,529.0,77.0,diagram,36.0,38.0,40.3,42.7,45.3,48.1,51.1,54.4,18.0,38.2,20.2,
+JP,17,ZX-4R,765,523.0,78.0,diagram,35.5,37.6,39.8,42.2,44.8,47.6,50.6,53.9,17.6,37.7,20.1,
+JP,18,YZF-R3/25,730,530.0,129.0,diagram,29.8,31.8,34.0,36.3,38.9,41.6,44.6,47.9,12.5,38.4,25.9,
+JP,19,GSX-8R,770,539.0,155.0,diagram,29.5,31.6,33.9,36.4,39.1,42.0,45.1,48.5,11.3,40.3,28.9,
+JP,20,Ninja 650,740,566.0,189.0,diagram,29.1,31.3,33.7,36.3,39.1,42.1,45.4,49.0,10.7,43.7,33.1,
+JP,21,GSX250R,740,523.0,136.0,diagram,28.4,30.4,32.6,34.9,37.4,40.1,43.1,46.3,11.2,37.8,26.5,
+JP,22,Z900RS CAFE,845,513.0,167.0,diagram,27.5,29.6,31.8,34.3,36.9,39.8,42.9,46.3,8.8,38.6,29.8,
+JP,23,CBR400R,760,520.0,149.0,diagram,27.3,29.3,31.4,33.8,36.3,39.1,42.0,45.3,9.9,37.9,27.9,
+JP,24,GIXXER SF250,740,509.0,132.0,diagram,27.0,28.9,31.0,33.2,35.7,38.3,41.2,44.3,10.3,36.1,25.8,
+JP,25,Ninja 250,710,494.0,122.0,diagram,25.2,27.1,29.0,31.1,33.4,35.9,38.6,41.5,9.5,33.9,24.4,
+JP,26,Ninja 1000SX,830,495.0,180.0,diagram,23.3,25.3,27.4,29.7,32.2,35.0,37.9,41.2,5.5,36.6,31.2,
+JP,27,Ninja e-1,685,500.0,140.0,diagram,23.3,25.1,27.1,29.2,31.5,33.9,36.6,39.6,8.0,34.6,26.6,
+JP,28,Ninja 400,710,474.0,117.0,diagram,23.3,25.0,26.8,28.8,31.0,33.4,35.9,38.7,8.1,31.6,23.5,
+JP,29,GSX-S1000GT,825,520.0,227.0,diagram,22.1,24.2,26.5,29.0,31.7,34.6,37.8,41.3,4.0,40.6,36.6,8.2
+JP,30,CB1300SB-SP,825,510.0,277.0,diagram,16.6,18.7,21.0,23.5,26.2,29.2,32.4,35.9,-0.8,41.3,42.2,38.5
+INT,1,DUCATI Panigale V4,735,656.3,3.0,LS8,60.5,63.2,66.2,69.4,72.8,76.5,80.4,84.7,35.1,54.1,18.9,
+INT,4,Bimota KB4,774,636.0,14.4,LS8,57.5,60.2,63.1,66.2,69.5,73.1,77.0,81.1,33.0,51.8,18.8,
+INT,5,DUCATI Panigale V2,750,617.9,-12.9,LS8,57.6,60.3,63.1,66.1,69.3,72.8,76.5,80.5,34.2,49.7,15.5,
+INT,6,DUCATI Superleggera V4,745,639.1,13.8,LS8,57.2,59.9,62.8,65.9,69.2,72.7,76.6,80.7,33.0,51.9,18.9,
+INT,7,TRIUMPH SPEED TRIPLE 1200 RR,755,628.2,21.0,LS8,55.2,57.9,60.7,63.7,67.0,70.5,74.2,78.3,31.6,50.5,19.0,
+INT,8,BMW M1000RR,740,639.2,31.1,LS8,55.2,57.8,60.7,63.8,67.1,70.6,74.4,78.5,31.2,51.6,20.4,
+INT,9,BMW S1000RR,740,639.2,31.1,LS8,55.2,57.8,60.7,63.8,67.1,70.6,74.4,78.5,31.2,51.6,20.4,
+INT,11,Aprilia RSV4,735,606.0,-1.2,LS8,54.4,56.9,59.6,62.5,65.7,69.0,72.6,76.5,32.0,47.9,15.9,
+INT,13,MV Superveloce 800,760,590.8,6.8,LS8,52.2,54.6,57.3,60.1,63.2,66.5,70.0,73.8,30.4,46.2,15.8,
+INT,15,MV Agusta F3,730,592.3,8.5,LS8,51.4,53.8,56.4,59.3,62.3,65.5,69.0,72.8,30.0,46.1,16.0,
+INT,17,KTM RC390,705,631.8,84.3,LS8,47.6,50.2,52.9,55.9,59.0,62.4,66.1,70.1,25.4,50.1,24.8,
+INT,18,KTM RC125,705,640.0,103.6,LS8,46.8,49.4,52.2,55.2,58.4,61.8,65.6,69.6,24.4,51.2,26.8,
+INT,23,Aprilia RS 660,745,564.0,39.1,LS8,44.6,46.9,49.4,52.0,54.8,57.9,61.2,64.7,24.9,42.5,17.6,
+INT,26,Triumph Daytona 660,736,600.2,96.4,LS8,42.8,45.3,47.8,50.6,53.6,56.9,60.4,64.1,21.9,46.6,24.6,
+INT,29,Ducati SuperSport 950,743,596.1,134.2,LS8,38.6,41.0,43.6,46.4,49.3,52.6,56.0,59.8,18.2,46.4,28.2,
+INT,31,Aprilia Tuono V4,810,573.7,146.5,LS8,36.4,38.7,41.3,44.0,47.0,50.1,53.6,57.3,16.0,44.7,28.8,
+INT,34,TRIUMPH THRUXTON,745,546.8,110.8,LS8,34.4,36.5,38.8,41.3,44.0,46.9,50.0,53.4,16.0,40.4,24.4,
+INT,35,Husqvarna Vitpilen 401,730,560.9,159.7,LS8,30.8,33.0,35.4,37.9,40.7,43.6,46.9,50.3,12.5,42.4,29.9,
+INT,36,Aprilia Tuono 660,805,533.4,156.6,LS8,29.8,31.9,34.2,36.7,39.4,42.3,45.5,48.9,11.1,40.1,29.0,
+INT,50,MOTO GUZZI V7 Stone Corsa,800,486.1,251.1,LS8,14.3,16.3,18.4,20.7,23.1,25.8,28.8,32.0,-2.1,37.3,39.5,42.9
+REF,0,SEROW 250,805,313.0,260.0,diagram,,,-5.8,,,-1.4,,,-26.8,20.4,47.2,87.0
+REF,0,VERSYS 1000,950,413.0,262.0,diagram,,,14.5,,,21.7,,,-8.7,33.2,42.0,59.4
+REF,0,Z900RS,865,471.0,290.0,diagram,,,16.0,,,23.8,,,-5.6,38.5,44.1,53.5
+REF,0,GSX-S125,745,432.0,205.0,diagram,,,12.6,,,18.6,,,-5.4,29.1,34.5,51.6
+REF,0,CB400SF,745,515.0,255.0,diagram,,,20.3,,,28.0,,,0.1,39.9,39.8,34.4
+REF,0,CB250R,805,483.0,214.0,diagram,,,21.4,,,28.7,,,0.6,35.8,35.2,32.3
+REF,0,XSR700,820,509.0,225.0,diagram,,,24.8,,,32.7,,,2.8,39.2,36.4,20.1
+REF,0,Z400,800,505.0,201.0,diagram,,,25.6,,,33.2,,,4.1,37.8,33.7,7.5
+REF,0,Z H2,810,532.0,197.0,diagram,,,30.3,,,38.5,,,7.5,40.9,33.4,
+ADD,0,GSX-R1000R,705,606.0,0.0,diagram,,,58.7,,,67.9,,,31.6,47.6,16.0,
+ADD,0,YZF-R125 (海外仕様),715,568.0,70.0,diagram,,,45.5,,,53.8,,,21.6,42.5,20.9,
+ADD,0,W800 CAFE,825,564.0,117.0,diagram,,,43.4,,,52.1,,,18.0,43.5,25.5,
+ADD,0,CBR400R FOUR,760,570.0,125.0,diagram,,,41.2,,,49.7,,,16.9,43.4,26.5,
+ADD,0,CB1000R,790,586.0,213.0,diagram,,,36.4,,,45.6,,,11.4,47.3,35.9,
+ADD,0,GSX-S750,785,551.0,190.0,diagram,,,32.9,,,41.3,,,9.6,42.5,32.9,
+ADD,0,GSX-S1000,810,535.0,210.0,diagram,,,29.6,,,37.9,,,6.7,41.6,34.9,
+ADD,0,KATANA,820,525.0,212.0,diagram,,,28.4,,,36.5,,,5.6,40.6,35.0,
+ADD,0,BOLT,830,584.0,353.0,diagram,,,28.3,,,38.5,,,3.3,53.2,49.9,12.6
+ADD,0,Rebel 1100,850,573.0,342.0,diagram,,,27.9,,,37.9,,,2.9,51.7,48.8,17.3
+ADD,0,CB650R,780,543.0,236.0,diagram,,,27.5,,,35.8,,,5.1,42.8,37.8,
+ADD,0,FJR1300,750,536.0,219.0,diagram,,,26.8,,,34.8,,,5.3,41.1,35.9,
+ADD,0,Z250,800,505.0,191.0,diagram,,,26.6,,,34.3,,,5.0,37.5,32.5,
+ADD,0,MT-10,800,520.0,224.0,diagram,,,25.8,,,33.7,,,3.8,40.1,36.3,10.5
+ADD,0,Z650,765,518.0,214.0,diagram,,,25.0,,,32.7,,,3.9,39.1,35.2,9.2
+ADD,0,XSR900,790,506.0,209.0,diagram,,,24.6,,,32.2,,,3.4,38.0,34.6,16.0
+ADD,0,Z650RS,800,529.0,256.0,diagram,,,24.5,,,32.8,,,2.4,42.2,39.9,22.6
+ADD,0,GSX-8S,775,523.0,240.0,diagram,,,23.9,,,31.9,,,2.5,40.7,38.1,21.7
+ADD,0,GSX-8T,775,539.0,240.0,diagram,,,23.9,,,31.9,,,4.3,42.5,38.2,
+ADD,0,GSX-8TT,775,539.0,240.0,diagram,,,23.9,,,31.9,,,4.3,42.5,38.2,
+ADD,0,TRACER9 GT,885,520.0,297.0,diagram,,,23.8,,,32.6,,,0.1,44.3,44.3,34.8
+ADD,0,Z900,825,483.0,203.0,diagram,,,23.3,,,30.6,,,2.0,35.8,33.9,26.1
+ADD,0,CB1300SF,795,530.0,275.0,diagram,,,23.0,,,31.4,,,1.1,43.0,41.9,29.8
+ADD,0,CB1100RS,800,484.0,197.0,diagram,,,23.0,,,30.2,,,2.2,35.4,33.2,24.8
+ADD,0,V-Strom 800,975,469.0,292.0,diagram,,,21.2,,,29.7,,,-3.5,40.7,44.1,47.0
+ADD,0,Rebel 500,850,530.0,341.0,diagram,,,21.1,,,30.2,,,-1.9,46.9,48.9,42.9
+ADD,0,ELIMINATOR,785,526.0,288.0,diagram,,,21.0,,,29.4,,,-0.3,43.0,43.3,36.5
+ADD,0,CB1000F,835,501.0,275.0,diagram,,,20.2,,,28.3,,,-1.6,40.5,42.0,41.2
+ADD,0,V-Strom 650,835,500.0,274.0,diagram,,,20.1,,,28.2,,,-1.6,40.3,41.9,41.3
+ADD,0,SV650,760,511.0,259.0,diagram,,,19.9,,,27.7,,,-0.4,39.8,40.2,36.7
+ADD,0,MT-07,780,494.0,237.0,diagram,,,19.9,,,27.4,,,-0.4,37.4,37.8,36.7
+ADD,0,MT-09,795,500.0,257.0,diagram,,,19.8,,,27.5,,,-1.0,39.0,40.0,39.1
+ADD,0,V-Strom 1050,940,469.0,297.0,diagram,,,19.0,,,27.3,,,-4.7,40.1,44.8,50.8
+ADD,0,NC750X,845,494.0,289.0,diagram,,,18.6,,,26.7,,,-3.2,40.5,43.6,46.6
+ADD,0,MT-03/25,755,487.0,230.0,diagram,,,18.5,,,25.7,,,-1.0,36.1,37.0,38.8
+ADD,0,Tenere 700,905,483.0,307.0,diagram,,,18.5,,,26.9,,,-4.5,41.3,45.7,50.5
+ADD,0,NT1100,865,481.0,295.0,diagram,,,17.1,,,25.1,,,-4.7,39.7,44.5,51.3
+ADD,0,GIXXER 250,805,449.0,219.0,diagram,,,16.1,,,22.8,,,-3.7,32.3,36.0,47.3
+ADD,0,NIKEN GT,885,445.0,255.0,diagram,,,16.0,,,23.3,,,-5.7,34.7,40.4,53.0
+ADD,0,W230,800,484.0,278.0,diagram,,,15.9,,,23.5,,,-4.3,38.2,42.6,50.1
+ADD,0,W800,790,467.0,243.0,diagram,,,15.8,,,22.8,,,-3.9,34.8,38.7,48.3
+ADD,0,GIXXER 150,805,449.0,219.0,diagram,,,15.5,,,22.0,,,-3.7,32.3,36.0,47.3
+ADD,0,VERSYS-X 250 TOURER,940,453.0,324.0,diagram,,,14.9,,,23.1,,,-8.3,39.9,48.2,60.5
+ADD,0,CB1100EX,830,445.0,257.0,diagram,,,13.2,,,20.1,,,-7.0,33.7,40.7,56.4
+ADD,0,Z125 PRO,750,406.0,170.0,diagram,,,13.1,,,18.6,,,-4.9,25.4,30.3,49.3
+ADD,0,Tenere 700 (2025),935,456.0,340.0,diagram,,,12.5,,,20.7,,,-9.0,40.9,49.9,62.5
+ADD,0,Gold Wing,905,421.0,280.0,diagram,,,11.8,,,18.8,,,-10.3,33.8,44.0,63.6
+ADD,0,MEGURO K3,925,396.0,257.0,diagram,,,11.3,,,18.1,,,-11.2,30.8,41.9,64.2
+ADD,0,V-Strom 250,835,425.0,282.0,diagram,,,10.8,,,17.8,,,-11.4,32.9,44.2,66.5
+ADD,0,W800 STREET,925,396.0,277.0,diagram,,,9.6,,,16.5,,,-12.8,31.7,44.5,67.9
+ADD,0,VFR800X,870,431.0,305.0,diagram,,,9.3,,,16.6,,,-11.5,35.3,46.7,67.3
+ADD,0,Africa Twin,960,393.0,325.0,diagram,,,7.7,,,15.1,,,-15.6,34.7,50.4,74.4
+ADD,0,X-ADV,940,376.0,304.0,diagram,,,5.8,,,12.6,,,-17.1,31.5,48.7,76.0
+ADD,0,KLX230SM,835,367.0,250.0,diagram,,,3.5,,,9.0,,,-16.8,25.7,42.4,73.8`;
+
+const HEIGHTS = [185, 180, 175, 170, 165, 160, 155, 150];
+
+const GENRE_GROUPS = [
+  ["SS", new Set([
+    "CBR1000RR-R","YZF-R1","YZF-R7","ZX-10R","ZX-6R","CBR600RR","GSX-R1000R",
+    "DUCATI Panigale V4","Bimota KB4","DUCATI Panigale V2","DUCATI Superleggera V4",
+    "BMW M1000RR","BMW S1000RR","Aprilia RSV4","MV Agusta F3",
+    "KTM RC390","KTM RC125","Aprilia RS 660","Triumph Daytona 660",
+    "CBR250RR","YZF-R125/15","YZF-R125 (海外仕様)","GSX-R125","ZX-25R","ZX-4R"
+  ])],
+  ["カフェ", new Set([
+    "XSR900GP","HAWK11","SV650X","TRIUMPH SPEED TRIPLE 1200 RR","MV Superveloce 800",
+    "TRIUMPH THRUXTON","W800 CAFE","Z900RS CAFE","MOTO GUZZI V7 Stone Corsa"
+  ])],
+  ["ツアラー", new Set([
+    "HAYABUSA","CBR650R","Ninja H2 SX","YZF-R3/25","GSX-8R","Ninja 650","GSX250R",
+    "CBR400R","CBR400R FOUR","GIXXER SF250","Ninja 250","Ninja 1000SX","Ninja e-1","Ninja 400",
+    "GSX-S1000GT","CB1300SB-SP","Ducati SuperSport 950","FJR1300","Gold Wing"
+  ])],
+  ["ネイキッド", new Set([
+    "Aprilia Tuono V4","Aprilia Tuono 660","CB400SF","CB250R","Z400","Z H2",
+    "CB1000R","CB1000F","GSX-S750","GSX-S1000","KATANA","CB650R","Z250","MT-10","Z650",
+    "GSX-8S","GSX-8T","GSX-8TT","Z900","CB1300SF","SV650","MT-07","MT-09","MT-03/25","GIXXER 250","GIXXER 150",
+    "GSX-S125","Z125 PRO","Husqvarna Vitpilen 401",
+    "Z900RS","XSR700","XSR900","Z650RS","CB1100RS","W800","W230","CB1100EX","MEGURO K3","W800 STREET"
+  ])],
+  ["ADV", new Set([
+    "VERSYS 1000","TRACER9 GT","V-Strom 800","V-Strom 650",
+    "V-Strom 1050","NC750X","Tenere 700","Tenere 700 (2025)","NT1100","NIKEN GT","VERSYS-X 250 TOURER",
+    "V-Strom 250","VFR800X","Africa Twin","X-ADV"
+  ])],
+  ["オフ", new Set([
+    "SEROW 250","KLX230SM"
+  ])],
+  ["クルーザー", new Set([
+    "BOLT","Rebel 1100","Rebel 500","ELIMINATOR"
+  ])]
+];
+
+function getGenre(model) {
+  for (const [g, set] of GENRE_GROUPS) {
+    if (set.has(model)) return g;
+  }
+  return "その他";
+}
+
+function calcW(l, a, b, tMm, k) {
+  const ws = 200 + k * tMm;
+  const lat = (l - ws) / 2;
+  const arm = 0.3 * tMm;
+  const vert = 0.3 * tMm - b;
+  const dist = Math.sqrt(lat * lat + a * a + vert * vert);
+  return ((dist - arm) / arm) * 100;
+}
+
+function parseCSV(csvText) {
+  const lines = csvText.trim().split(/\r?\n/);
+  const headers = lines[0].split(",");
+  return lines.slice(1).map((line, idx) => {
+    const cols = line.split(",");
+    const obj = { _idx: idx };
+    headers.forEach((h, i) => obj[h] = cols[i] ?? "");
+    obj.genre = getGenre(obj.model);
+    obj.rank = Number(obj.rank);
+    obj.l_mm = Number(obj.l_mm);
+    obj.a_mm = Number(obj.a_mm);
+    obj.b_mm = Number(obj.b_mm);
+    obj.theta_deg = Number(obj.theta_deg);
+    obj.alpha_deg = Number(obj.alpha_deg);
+    obj.space_arm_deg = Number(obj.space_arm_deg);
+    obj.beta_req_deg = obj.beta_req_deg === "" ? null : Number(obj.beta_req_deg);
+    obj.pub = {};
+    obj.f003 = {};
+    obj.f023 = {};
+    obj.diff = {};
+    for (const h of HEIGHTS) {
+      const pVal = obj["p" + h];
+      obj.pub[h] = pVal === "" ? null : Number(pVal);
+      const w003 = calcW(obj.l_mm, obj.a_mm, obj.b_mm, h * 10, 0.03);
+      const w023 = calcW(obj.l_mm, obj.a_mm, obj.b_mm, h * 10, 0.23);
+      obj.f003[h] = w003;
+      obj.f023[h] = w023;
+      obj.diff[h] = w023 - w003;
+    }
+    return obj;
+  });
+}
+
+const ALL_ROWS = parseCSV(RAW_CSV);
+
+const state = {
+  genre: "ALL",
+  search: "",
+  singleH: 175,
+  riderH: 175,
+  beta: 35,
+  sortKey: "theta_deg",
+  sortDir: "desc",
+  viewMode: "both",   // both | scatter | table
+  scatterAxis: "both_axes", // both_axes | theta_alpha | a_b
+  scatterZoom: "all", // all | fit
+  scatterA0: false,
+  scatterLabels: "major", // major | all | none
+};
+
+const SCATTER_GENRES = [
+  { key: "SS",       color: "#ef4444", shape: "circle",  label: "SS (25)" },
+  { key: "カフェ",     color: "#f97316", shape: "circle",  label: "カフェ (9)" },
+  { key: "ツアラー",   color: "#3b82f6", shape: "circle",  label: "ツアラー (19)" },
+  { key: "ネイキッド", color: "#10b981", shape: "circle",  label: "ネイキッド (39)" },
+  { key: "ADV",      color: "#06b6d4", shape: "circle",  label: "ADV (15)" },
+  { key: "オフ",      color: "#8b5cf6", shape: "diamond", label: "オフ (2)" },
+  { key: "クルーザー", color: "#d97706", shape: "star",    label: "クルーザー (4)" },
+];
+const GENRE_COLOR_MAP = Object.fromEntries(SCATTER_GENRES.map(g => [g.key, g]));
+const MAJOR_SCATTER_LABELS = new Set([
+  "CBR1000RR-R", "DUCATI Panigale V4", "YZF-R1", "ZX-10R", "ZX-6R", "CBR600RR",
+  "XSR900GP", "HAWK11", "HAYABUSA", "CBR650R", "Ninja 400", "CB1300SB-SP",
+  "Gold Wing", "BOLT", "Rebel 1100", "Rebel 500", "ELIMINATOR",
+  "KATANA", "CB400SF", "Z900RS", "Z125 PRO", "TRACER9 GT", "V-Strom 800",
+  "Africa Twin", "X-ADV", "KLX230SM", "SEROW 250", "ZX-25R"
+]);
+
+function get3DMetrics(row) {
+  if (state.riderH === 175 && state.beta === 35) {
+    return {
+      theta: row.theta_deg,
+      alpha: row.alpha_deg,
+      space: row.space_arm_deg,
+      betaReq: row.beta_req_deg
+    };
+  }
+  const key = `${state.riderH}_${state.beta}`;
+  if (!row._ikCache) row._ikCache = {};
+  if (!row._ikCache[key]) {
+    const res = solveIK(row.l_mm, row.a_mm, row.b_mm, state.beta, 80, state.riderH);
+    row._ikCache[key] = {
+      theta: Number(deg(res.theta).toFixed(1)),
+      alpha: Number(deg(res.alpha3D).toFixed(1)),
+      space: Number(deg(res.spaceArm3D).toFixed(1)),
+      betaReq: res.betaReqDeg === null ? null : Number(res.betaReqDeg.toFixed(1)),
+    };
+  }
+  return row._ikCache[key];
+}
+
+function getFilteredRows() {
+  const q = state.search.trim().toLowerCase();
+  return ALL_ROWS.filter(r => {
+    if (state.genre !== "ALL" && r.genre !== state.genre) return false;
+    if (q && !r.model.toLowerCase().includes(q) && !r.category.toLowerCase().includes(q) && !r.genre.toLowerCase().includes(q)) return false;
+    return true;
+  });
+}
+
+function sortRows(rows) {
+  if (state.sortKey === "default") {
+    return state.sortDir === "asc" ? [...rows] : [...rows].reverse();
+  }
+  const dir = state.sortDir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const getVal = (r) => {
+      const k = state.sortKey;
+      if (k === "category") return r.category;
+      if (k === "genre") return r.genre;
+      if (k === "model") return r.model;
+      if (k === "l_mm") return r.l_mm;
+      if (k === "a_mm") return r.a_mm;
+      if (k === "b_mm") return r.b_mm;
+      if (k === "theta_deg") return get3DMetrics(r).theta;
+      if (k === "alpha_deg") return get3DMetrics(r).alpha;
+      if (k === "space_arm_deg") return get3DMetrics(r).space;
+      if (k === "beta_req_deg") {
+        const br = get3DMetrics(r).betaReq;
+        return br === null ? 9999 : br;
+      }
+      if (k.startsWith("w003_")) return r.f003[Number(k.slice(5))];
+      if (k.startsWith("w023_")) return r.f023[Number(k.slice(5))];
+      if (k.startsWith("diff_")) return r.diff[Number(k.slice(5))];
+      return r._idx;
+    };
+    const va = getVal(a);
+    const vb = getVal(b);
+    if (typeof va === "string") return va.localeCompare(vb, "ja") * dir;
+    return (va - vb) * dir;
+  });
+}
+
+function fmt1(v) {
+  return v.toFixed(1);
+}
+
+function catBadge(cat) {
+  const cls = cat === "JP" ? "badge-jp" : cat === "INT" ? "badge-int" : cat === "REF" ? "badge-ref" : "badge-add";
+  return `<span class="badge ${cls}">${cat}</span>`;
+}
+
+function genreBadge(genre) {
+  const map = {
+    "SS": "badge-ss",
+    "カフェ": "badge-cafe",
+    "ツアラー": "badge-tourer",
+    "ネイキッド": "badge-naked",
+    "ADV": "badge-adv",
+    "オフ": "badge-off",
+    "クルーザー": "badge-cruiser",
+  };
+  return `<span class="badge ${map[genre] || "badge-add"}">${genre}</span>`;
+}
+
+function renderSummaryInline(filtered) {
+  const h = state.singleH;
+  const n = filtered.length;
+  const el = document.getElementById("summaryInline");
+  if (n === 0) {
+    el.textContent = "表示: 0車種";
+    return;
+  }
+  const avgDiff = filtered.reduce((s, r) => s + r.diff[h], 0) / n;
+  const avgTheta = filtered.reduce((s, r) => s + get3DMetrics(r).theta, 0) / n;
+  el.textContent = `表示 ${n}車種 ｜ ${h}cm平均Δ: ${avgDiff.toFixed(1)} pt ｜ 平均θ(β=${state.beta}°): ${avgTheta.toFixed(1)}°`;
+}
+
+function sortClass(key) {
+  if (state.sortKey !== key) return "";
+  return state.sortDir === "asc" ? "sort-asc" : "sort-desc";
+}
+
+function renderTable() {
+  const filtered = getFilteredRows();
+  renderSummaryInline(filtered);
+  const rows = sortRows(filtered);
+
+  const h = state.singleH;
+
+  // Build 2-row header: Vehicle -> 3D IK -> Dimensions -> w(t)
+  let topRow = `
+    <th rowspan="2" class="sticky-left ${sortClass("model")}" data-sort="model">車種名</th>
+    <th rowspan="2" class="${sortClass("genre")}" data-sort="genre">ジャンル</th>
+  `;
+  let subRow = "";
+
+  const s = state.riderH / 175.0;
+  const wsShow = (390 * s + 140).toFixed(0);
+  const hipShow = (80 * s).toFixed(0);
+  topRow += `<th colspan="4" class="no-sort">3D 2リンクモデル (${state.riderH}cm, β=${state.beta}°, Ws=${wsShow}mm, h_hip=${hipShow}mm)</th>`;
+  subRow += `
+    <th class="${sortClass("theta_deg")}" data-sort="theta_deg" title="体幹前傾角 θ">上体 θ</th>
+    <th class="${sortClass("alpha_deg")}" data-sort="alpha_deg" title="肘下垂基準 3D肩屈曲角 α = γ3D - δarm">3D肩 α</th>
+    <th class="${sortClass("space_arm_deg")}" data-sort="space_arm_deg" title="鉛直基準 空間上腕角 α − θ">空間腕 α−θ</th>
+    <th class="${sortClass("beta_req_deg")}" data-sort="beta_req_deg" title="背筋直立 θ=0° 時の必要肘屈曲角">直立肘 β_req</th>
+  `;
+
+  topRow += `
+    <th rowspan="2" class="${sortClass("l_mm")}" data-sort="l_mm" title="全幅・バーエンド基準ハンドル幅">ハンドル幅 l</th>
+    <th rowspan="2" class="${sortClass("a_mm")}" data-sort="a_mm" title="シート着座位置からグリップまでの前方距離">前方 a</th>
+    <th rowspan="2" class="${sortClass("b_mm")}" data-sort="b_mm" title="シート着座位置基準の高さ (+上 / -下)">高さ b</th>
+    <th colspan="3" class="no-sort">${h} cm 腕伸展率 w(t)</th>
+  `;
+  subRow += `
+    <th class="${sortClass("w003_" + h)}" data-sort="w003_${h}">0.03t版</th>
+    <th class="${sortClass("w023_" + h)}" data-sort="w023_${h}">0.23t版</th>
+    <th class="${sortClass("diff_" + h)}" data-sort="diff_${h}">Δ差(pt)</th>
+  `;
+
+  const theadEl = document.getElementById("tableHead");
+  theadEl.innerHTML = subRow.trim()
+    ? `<tr>${topRow}</tr><tr class="sub-head">${subRow}</tr>`
+    : `<tr>${topRow.replaceAll('rowspan="2"', '')}</tr>`;
+  if (theadEl.rows && theadEl.rows.length > 1) {
+    const firstRowH = theadEl.rows[0].getBoundingClientRect ? theadEl.rows[0].getBoundingClientRect().height : 31;
+    theadEl.querySelectorAll("tr.sub-head th").forEach(th => {
+      th.style.top = firstRowH + "px";
+    });
+  }
+
+  // Body
+  const htmlRows = rows.map(r => {
+    let cells = `
+      <td class="model-col"><button type="button" class="model-btn" data-open-idx="${r._idx}" title="クリックで姿勢・角度図解を表示">${r.model}<span class="diag-ico">図</span></button></td>
+      <td class="center">${genreBadge(r.genre)}</td>
+    `;
+
+    const m3d = get3DMetrics(r);
+    cells += `
+      <td>${m3d.theta.toFixed(1)}°</td>
+      <td>${m3d.alpha.toFixed(1)}°</td>
+      <td>${m3d.space.toFixed(1)}°</td>
+      <td>${m3d.betaReq === null ? "—" : m3d.betaReq.toFixed(1) + "°"}</td>
+    `;
+
+    cells += `
+      <td>${r.l_mm}</td>
+      <td>${r.a_mm.toFixed(1)}</td>
+      <td>${r.b_mm >= 0 ? "+" + r.b_mm.toFixed(1) : r.b_mm.toFixed(1)}</td>
+    `;
+
+    const calc003 = r.f003[h];
+    const val023 = r.f023[h];
+    const diff = r.diff[h];
+    const isPubDiff = r.pub[h] !== null && Math.abs(r.pub[h] - calc003) > 0.15;
+    const pubMark = isPubDiff ? `<span class="pub-note" title="元資料値: ${r.pub[h].toFixed(1)}%（本表は公式全幅計算値 ${calc003.toFixed(1)}% を表示）">*</span>` : "";
+
+    cells += `
+      <td>${fmt1(calc003)}%${pubMark}</td>
+      <td>${fmt1(val023)}%</td>
+      <td class="diff-val">${diff.toFixed(1)}</td>
+    `;
+    return `<tr>${cells}</tr>`;
+  });
+
+  document.getElementById("tableBody").innerHTML = htmlRows.join("");
+
+  // Bind sort events
+  document.querySelectorAll("#tableHead th[data-sort]").forEach(th => {
+    th.addEventListener("click", () => {
+      const key = th.dataset.sort;
+      if (state.sortKey === key) {
+        state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+      } else {
+        state.sortKey = key;
+        state.sortDir = (key === "category" || key === "genre" || key === "model") ? "asc" : "desc";
+      }
+      renderTable();
+    });
+  });
+
+  // Bind model click to open diagram modal
+  document.querySelectorAll("#tableBody button.model-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      openDiagramModal(Number(btn.dataset.openIdx));
+    });
+  });
+
+  // Update view visibility & interactive scatter plot
+  const scatterSec = document.getElementById("scatterSection");
+  const tableSec = document.getElementById("tableSection");
+  scatterSec.style.display = state.viewMode === "table" ? "none" : "block";
+  tableSec.style.display = state.viewMode === "scatter" ? "none" : "block";
+  if (state.viewMode !== "table") {
+    renderScatter(filtered);
+  }
+}
+
+function starPoints(cx, cy, outerR, innerR) {
+  const pts = [];
+  for (let i = 0; i < 10; i++) {
+    const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+    const radPt = i % 2 === 0 ? outerR : innerR;
+    pts.push(`${(cx + radPt * Math.cos(ang)).toFixed(2)},${(cy + radPt * Math.sin(ang)).toFixed(2)}`);
+  }
+  return pts.join(" ");
+}
+
+function setLinkedHover(idx) {
+  document.querySelectorAll(".scatter-pt.is-linked-hover").forEach(el => {
+    el.classList.remove("is-linked-hover");
+  });
+  if (idx !== null && idx !== undefined) {
+    document.querySelectorAll(`.scatter-pt[data-pt-idx="${idx}"]`).forEach(el => {
+      el.classList.add("is-linked-hover");
+    });
+  }
+}
+
+function hideScatterTooltip() {
+  setLinkedHover(null);
+  const tt = document.getElementById("scatterTooltip");
+  if (tt) tt.style.display = "none";
+}
+
+function showScatterTooltip(row, clientX, clientY) {
+  const tt = document.getElementById("scatterTooltip");
+  const wrap = document.getElementById("scatterWrap");
+  if (!tt || !wrap || !row) return;
+  setLinkedHover(row._idx);
+  const m3 = get3DMetrics(row);
+  const w003 = row.f003[state.riderH];
+  const w023 = row.f023[state.riderH];
+  const bReqTxt = m3.betaReq === null ? "到達不可" : `${m3.betaReq.toFixed(1)}°`;
+  const mMethod = row.method === "diagram" ? "図面座標" : (row.method === "LS8" ? "公表％値から座標逆算" : row.method);
+  const hipShow = Math.round(80 * state.riderH / 175);
+  tt.innerHTML = `
+    <div class="tt-title">${row.model}</div>
+    <div class="tt-sub">${row.genre}（${mMethod}）｜ ${state.riderH}cm, β=${state.beta}°, h_hip=${hipShow}mm</div>
+    <div class="tt-grid">
+      <span>体幹前傾 θ:</span><b>${m3.theta.toFixed(1)}°</b>
+      <span>3D肩屈曲 α:</span><b>${m3.alpha.toFixed(1)}°</b>
+      <span>空間上腕角:</span><b>${m3.space.toFixed(1)}°</b>
+      <span>直立肘 β_req:</span><b>${bReqTxt}</b>
+      <span>幅l / 前a / 高b:</span><b>${row.l_mm} / ${row.a_mm} / ${row.b_mm >= 0 ? "+" : ""}${row.b_mm}</b>
+      <span>${state.riderH}cm 0.03t/0.23t:</span><b>${w003.toFixed(1)}% / ${w023.toFixed(1)}%</b>
+    </div>
+    <div class="tt-hint">クリックで骨格角度図解を開く</div>
+  `;
+  tt.style.display = "block";
+  const rect = wrap.getBoundingClientRect ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: 1200, height: 550 };
+  let x = clientX - rect.left + 14;
+  let y = clientY - rect.top + 14;
+  const ttW = 265, ttH = 155;
+  if (x + ttW > rect.width - 8) x = Math.max(8, clientX - rect.left - ttW - 14);
+  if (y + ttH > rect.height - 8) y = Math.max(8, clientY - rect.top - ttH - 14);
+  tt.style.left = x + "px";
+  tt.style.top = y + "px";
+}
+
+function renderOneScatterSvg(svgId, axisType, filtered, vbW, vbH) {
+  const svg = document.getElementById(svgId);
+  if (!svg) return;
+  svg.setAttribute("viewBox", `0 0 ${vbW} ${vbH}`);
+  svg.innerHTML = "";
+
+  const padL = 62, padR = 20, padT = 34, padB = 48;
+  const plotW = vbW - padL - padR;
+  const plotH = vbH - padT - padB;
+  const isTA = axisType === "theta_alpha";
+
+  const pts = filtered.map(r => {
+    const m3 = get3DMetrics(r);
+    return {
+      r,
+      x: isTA ? m3.theta : r.a_mm,
+      y: isTA ? m3.alpha : r.b_mm,
+    };
+  });
+
+  // Determine data bounds keeping exact 1:1 equal scale
+  let xMin, xMax, yMin, yMax;
+  if (state.scatterZoom === "fit" && pts.length > 0) {
+    const xs = pts.map(p => p.x);
+    const ys = pts.map(p => p.y);
+    const xLo = Math.min(...xs), xHi = Math.max(...xs);
+    const yLo = Math.min(...ys), yHi = Math.max(...ys);
+    const padX = Math.max(isTA ? 4 : 30, (xHi - xLo) * 0.14);
+    const padY = Math.max(isTA ? 4 : 30, (yHi - yLo) * 0.14);
+    xMin = xLo - padX; xMax = xHi + padX;
+    yMin = yLo - padY; yMax = yHi + padY;
+  } else {
+    if (isTA) {
+      if (state.riderH === 175 && state.beta === 35) {
+        xMin = -29.5;
+        xMax = 38.5;
+        yMin = 18.0;
+        yMax = 59.5;
+      } else if (state.riderH === 160 && state.beta === 35) {
+        xMin = -25.5;
+        xMax = 43.5;
+        yMin = 23.0;
+        yMax = 68.0;
+      } else {
+        const xsAll = pts.map(p => p.x), ysAll = pts.map(p => p.y);
+        xMin = Math.min(...xsAll) - 4;
+        xMax = Math.max(...xsAll) + 4;
+        yMin = Math.min(...ysAll) - 4;
+        yMax = Math.max(...ysAll) + 4;
+      }
+    } else {
+      xMin = 295; xMax = 705;
+      yMin = -45; yMax = 385;
+    }
+  }
+  if (!isTA && state.scatterA0) {
+    xMin = Math.min(xMin, 0);
+  }
+
+  // Fit 1:1 equal aspect box centered inside [padL..padL+plotW] x [padT..padT+plotH]
+  const rawSpanX = Math.max(1e-3, xMax - xMin);
+  const rawSpanY = Math.max(1e-3, yMax - yMin);
+  const scale = Math.min(plotW / rawSpanX, plotH / rawSpanY);
+  const usedW = rawSpanX * scale;
+  const usedH = rawSpanY * scale;
+  const orgX = padL + (plotW - usedW) / 2;
+  const orgY = padT + (plotH - usedH) / 2;
+
+  const sx = (vx) => orgX + (vx - xMin) * scale;
+  const sy = (vy) => orgY + usedH - (vy - yMin) * scale;
+
+  const clipId = `scatterClip_${axisType}`;
+  const defs = svgEl("defs", {});
+  const clip = svgEl("clipPath", { id: clipId });
+  clip.appendChild(svgEl("rect", { x: orgX, y: orgY, width: usedW, height: usedH }));
+  defs.appendChild(clip);
+  svg.appendChild(defs);
+
+  svg.appendChild(svgEl("rect", {
+    x: orgX, y: orgY, width: usedW, height: usedH,
+    fill: "#ffffff", stroke: "#cbd5e1", "stroke-width": 1.2
+  }));
+
+  const stepBase = isTA ? (rawSpanX > 35 ? 10 : (rawSpanX > 15 ? 5 : 2)) : (rawSpanX > 500 ? 100 : (Math.max(rawSpanX, rawSpanY) > 180 ? 50 : 25));
+  const stepX = stepBase;
+  const stepY = stepBase;
+
+  const gGrid = svgEl("g", {});
+  for (let gx = Math.ceil(xMin / stepX) * stepX; gx <= xMax; gx += stepX) {
+    const px = sx(gx);
+    gGrid.appendChild(svgEl("line", { x1: px, y1: orgY, x2: px, y2: orgY + usedH, stroke: "#e2e8f0", "stroke-dasharray": "4,3", "stroke-width": 1 }));
+    gGrid.appendChild(svgEl("text", { x: px, y: orgY + usedH + 16, "text-anchor": "middle", "font-size": 10.5, fill: "#475569" }, `${Math.round(gx)}${isTA ? "°" : ""}`));
+  }
+  for (let gy = Math.ceil(yMin / stepY) * stepY; gy <= yMax; gy += stepY) {
+    const py = sy(gy);
+    gGrid.appendChild(svgEl("line", { x1: orgX, y1: py, x2: orgX + usedW, y2: py, stroke: "#e2e8f0", "stroke-dasharray": "4,3", "stroke-width": 1 }));
+    gGrid.appendChild(svgEl("text", { x: orgX - 7, y: py + 4, "text-anchor": "end", "font-size": 10.5, fill: "#475569" }, `${Math.round(gy)}${isTA ? "°" : ""}`));
+  }
+  svg.appendChild(gGrid);
+
+  const gRef = svgEl("g", { "clip-path": `url(#${clipId})` });
+  if (isTA) {
+    if (0 >= xMin && 0 <= xMax) {
+      gRef.appendChild(svgEl("line", { x1: sx(0), y1: orgY, x2: sx(0), y2: orgY + usedH, stroke: "#16a34a", "stroke-dasharray": "5,4", "stroke-width": 1.3, opacity: 0.75 }));
+      gRef.appendChild(svgEl("text", { x: sx(0) + 4, y: orgY + usedH - 7, "font-size": 10, fill: "#15803d", "font-weight": "bold" }, "直立基準 θ=0°"));
+    }
+    for (const c of [20, 35, 50]) {
+      gRef.appendChild(svgEl("line", {
+        x1: sx(xMin), y1: sy(xMin + c), x2: sx(xMax), y2: sy(xMax + c),
+        stroke: "#f97316", "stroke-dasharray": "6,4", "stroke-width": 1, opacity: 0.42
+      }));
+      const lx = Math.max(xMin + 2, Math.min(xMax - 6, yMin + 2 - c));
+      const ly = lx + c;
+      if (ly >= yMin && ly <= yMax - 2) {
+        gRef.appendChild(svgEl("text", { x: sx(lx), y: sy(ly) - 3, "font-size": 9.2, fill: "#c2410c", opacity: 0.75 }, `α−θ=${c}°`));
+      }
+    }
+  } else {
+    if (0 >= yMin && 0 <= yMax) {
+      gRef.appendChild(svgEl("line", { x1: orgX, y1: sy(0), x2: orgX + usedW, y2: sy(0), stroke: "#64748b", "stroke-dasharray": "4,3", "stroke-width": 1.3 }));
+      gRef.appendChild(svgEl("text", { x: orgX + 6, y: sy(0) - 5, "font-size": 10, fill: "#475569" }, "シート座面高さ (b=0mm)"));
+    }
+    if (0 >= xMin && 0 <= xMax && 0 >= yMin && 0 <= yMax) {
+      gRef.appendChild(svgEl("circle", { cx: sx(0), cy: sy(0), r: 4, fill: "#475569" }));
+      gRef.appendChild(svgEl("text", { x: sx(0) + 6, y: sy(0) + 13, "font-size": 10, "font-weight": "bold", fill: "#334155" }, "着座原点 (a=0, b=0)"));
+    }
+  }
+  svg.appendChild(gRef);
+
+  const hipShow = Math.round(80 * state.riderH / 175);
+  const hHipLabel = isTA ? ` / ${state.riderH}cm, β=${state.beta}°, h_hip=${hipShow}mm` : "";
+  svg.appendChild(svgEl("text", {
+    x: orgX + usedW / 2, y: 19, "text-anchor": "middle", "font-size": 12.8, "font-weight": "bold", fill: "#0f172a"
+  }, isTA
+    ? `① 姿勢マップ (θ × α・1:1等倍角${hHipLabel}) ［${pts.length}車種］`
+    : `② ハンドル座標 (a × b・1:1等倍mm) ［${pts.length}車種］`));
+
+  svg.appendChild(svgEl("text", {
+    x: orgX + usedW / 2, y: orgY + usedH + 35, "text-anchor": "middle", "font-size": 11, "font-weight": "bold", fill: "#1e293b"
+  }, isTA ? "体幹前傾角 θ [deg]（−: 後傾 ／ 0°: 直立 ／ ＋: 前傾）" : "前方距離 a [mm]（右ほどハンドルが遠い）"));
+
+  svg.appendChild(svgEl("text", {
+    x: 15, y: orgY + usedH / 2, "text-anchor": "middle", "font-size": 11, "font-weight": "bold", fill: "#1e293b",
+    transform: `rotate(-90 15 ${orgY + usedH / 2})`
+  }, isTA ? "3D肩関節屈曲角 α [deg]" : "ハンドル高さ b [mm] (シート座面=0)"));
+
+  const sortedPts = [...pts].sort((a, b) => {
+    const pA = a.r.genre === "クルーザー" ? 3 : (a.r.genre === "オフ" ? 2 : 1);
+    const pB = b.r.genre === "クルーザー" ? 3 : (b.r.genre === "オフ" ? 2 : 1);
+    return pA - pB;
+  });
+
+  const hasSearch = state.search.trim().length > 0;
+  const gPts = svgEl("g", {});
+  const gLbls = svgEl("g", {});
+
+  for (const p of sortedPts) {
+    const cx = sx(p.x), cy = sy(p.y);
+    const st = GENRE_COLOR_MAP[p.r.genre] || { color: "#64748b", shape: "circle" };
+    const grp = svgEl("g", { class: "scatter-pt", "data-pt-idx": p.r._idx });
+
+    grp.appendChild(svgEl("circle", {
+      class: "pt-hover-ring", cx, cy, r: 10.5, fill: "none", stroke: "#0f172a", "stroke-width": 2.4
+    }));
+
+    if (hasSearch) {
+      grp.appendChild(svgEl("circle", { cx, cy, r: 9.5, fill: "none", stroke: "#f59e0b", "stroke-width": 1.8, opacity: 0.7 }));
+    }
+
+    if (st.shape === "star") {
+      grp.appendChild(svgEl("polygon", {
+        class: "pt-shape", points: starPoints(cx, cy, 8.2, 3.6),
+        fill: "#f59e0b", stroke: "#92400e", "stroke-width": 1.1
+      }));
+    } else if (st.shape === "diamond") {
+      const d = 5.8;
+      grp.appendChild(svgEl("polygon", {
+        class: "pt-shape", points: `${cx},${cy - d} ${cx + d},${cy} ${cx},${cy + d} ${cx - d},${cy}`,
+        fill: st.color, stroke: "#ffffff", "stroke-width": 0.9
+      }));
+    } else {
+      grp.appendChild(svgEl("circle", {
+        class: "pt-shape", cx, cy, r: hasSearch ? 5.6 : 4.7,
+        fill: st.color, "fill-opacity": 0.88, stroke: "#ffffff", "stroke-width": 0.9
+      }));
+    }
+
+    grp.appendChild(svgEl("circle", { cx, cy, r: 10.5, fill: "transparent" }));
+
+    grp.addEventListener("mouseenter", (e) => showScatterTooltip(p.r, e.clientX, e.clientY));
+    grp.addEventListener("mousemove", (e) => showScatterTooltip(p.r, e.clientX, e.clientY));
+    grp.addEventListener("mouseleave", hideScatterTooltip);
+    grp.addEventListener("click", () => openDiagramModal(p.r._idx));
+
+    gPts.appendChild(grp);
+
+    const shouldLabel =
+      state.scatterLabels === "all" ||
+      (state.scatterLabels === "major" && (hasSearch || pts.length <= 16 || MAJOR_SCATTER_LABELS.has(p.r.model)));
+    if (shouldLabel) {
+      const anchor = cx > orgX + usedW - 88 ? "end" : "start";
+      const dx = anchor === "end" ? -7 : 7;
+      gLbls.appendChild(svgEl("text", {
+        class: "pt-lbl", x: cx + dx, y: cy + 3.2, "text-anchor": anchor,
+        "font-size": pts.length <= 28 ? 9.8 : 8.6, "font-weight": "bold", fill: st.color === "#d97706" ? "#92400e" : st.color
+      }, p.r.model));
+    }
+  }
+
+  svg.appendChild(gPts);
+  svg.appendChild(gLbls);
+}
+
+function renderScatter(filtered) {
+  hideScatterTooltip();
+  const grid = document.getElementById("scatterGrid");
+  const svgTA = document.getElementById("scatterSvgTA");
+  const svgAB = document.getElementById("scatterSvgAB");
+  if (!grid || !svgTA || !svgAB) return;
+
+  if (state.scatterAxis === "both_axes") {
+    grid.className = "scatter-grid-both";
+    svgTA.style.display = "block";
+    svgAB.style.display = "block";
+    renderOneScatterSvg("scatterSvgTA", "theta_alpha", filtered, 740, 500);
+    renderOneScatterSvg("scatterSvgAB", "a_b", filtered, 540, 500);
+  } else if (state.scatterAxis === "theta_alpha") {
+    grid.className = "scatter-grid-single";
+    svgTA.style.display = "block";
+    svgAB.style.display = "none";
+    renderOneScatterSvg("scatterSvgTA", "theta_alpha", filtered, 920, 550);
+  } else {
+    grid.className = "scatter-grid-single";
+    svgTA.style.display = "none";
+    svgAB.style.display = "block";
+    renderOneScatterSvg("scatterSvgAB", "a_b", filtered, 920, 550);
+  }
+}
+
+function downloadCSV() {
+  const filtered = getFilteredRows();
+  const rows = sortRows(filtered);
+  const h = state.singleH;
+
+  const headers = [
+    "model", "genre", "category",
+    "beta_deg", "theta_deg", "alpha_deg", "space_arm_deg", "beta_req_deg",
+    "l_mm", "a_mm", "b_mm",
+    `w003_${h}`, `w023_${h}`, `diff_${h}`
+  ];
+
+  const lines = [headers.join(",")];
+  for (const r of rows) {
+    const m3d = get3DMetrics(r);
+    const cols = [
+      `"${r.model}"`, r.genre, r.category,
+      state.beta, m3d.theta.toFixed(1), m3d.alpha.toFixed(1), m3d.space.toFixed(1), m3d.betaReq === null ? "" : m3d.betaReq.toFixed(1),
+      r.l_mm, r.a_mm.toFixed(1), r.b_mm.toFixed(1),
+      r.f003[h].toFixed(1), r.f023[h].toFixed(1), r.diff[h].toFixed(1)
+    ];
+    lines.push(cols.join(","));
+  }
+
+  const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `motorcycle_posture_003_vs_023.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Event bindings
+document.querySelectorAll("#genreBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#genreBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.genre = btn.dataset.genre;
+    renderTable();
+  });
+});
+
+document.getElementById("searchInput").addEventListener("input", e => {
+  state.search = e.target.value;
+  renderTable();
+});
+
+document.querySelectorAll("#singleHeightBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#singleHeightBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.singleH = Number(btn.dataset.h);
+    state.riderH = state.singleH;
+    renderTable();
+  });
+});
+
+document.querySelectorAll("#betaBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#betaBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.beta = Number(btn.dataset.beta);
+    renderTable();
+  });
+});
+
+document.querySelectorAll("#viewModeBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#viewModeBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.viewMode = btn.dataset.view;
+    renderTable();
+  });
+});
+
+document.querySelectorAll("#scatterAxisBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#scatterAxisBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.scatterAxis = btn.dataset.axis;
+    renderTable();
+  });
+});
+
+document.querySelectorAll("#scatterZoomBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#scatterZoomBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.scatterZoom = btn.dataset.zoom;
+    renderTable();
+  });
+});
+
+document.getElementById("chkScatterA0").addEventListener("change", (e) => {
+  state.scatterA0 = e.target.checked;
+  renderTable();
+});
+
+document.querySelectorAll("#scatterLabelBtns button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#scatterLabelBtns button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    state.scatterLabels = btn.dataset.lbl;
+    renderTable();
+  });
+});
+document.getElementById("csvBtn").addEventListener("click", downloadCSV);
+
+// ===== Interactive Posture Diagram Modal (3D IK + Sagittal/Top SVGs) =====
+const IK_L1_SEAT = 585.0, IK_Lu = 315.0, IK_Lf = 335.0, IK_WS_SH = 390.0, IK_WS_OFF = 140.0;
+const deg = (r) => r * 180 / Math.PI;
+const rad = (d) => d * Math.PI / 180;
+
+let modalRowIdx = null;
+let modalCustomExact = null; // keeps exact fractional a/b on open before slider drag
+
+function solveIK(l, a, b, betaDeg, hHipBase = 80.0, riderH = 175.0) {
+  const s = riderH / 175.0;
+  const hHip = hHipBase * s;
+  const L1 = (IK_L1_SEAT - hHipBase) * s;
+  const Lu = IK_Lu * s;
+  const Lf = IK_Lf * s;
+  const Ws = IK_WS_SH * s + IK_WS_OFF;
+  const bEff = b - hHip;
+  const beta = rad(betaDeg);
+  const L2 = Math.sqrt(Lu * Lu + Lf * Lf - 2 * Lu * Lf * Math.cos(Math.PI - beta));
+  const dz = (l - Ws) / 2;
+  const L2p = Math.sqrt(Math.max(1e-6, L2 * L2 - dz * dz));
+  const r = Math.sqrt(a * a + bEff * bEff);
+  const phi = Math.atan2(bEff, a);
+  const cosPsi = Math.max(-1, Math.min(1, (L1 * L1 + r * r - L2p * L2p) / (2 * L1 * r)));
+  const psi = Math.acos(cosPsi);
+  const theta = Math.PI / 2 - (phi + psi);
+
+  const cosGamma = Math.max(-1, Math.min(1, (L1 * L1 + L2p * L2p - r * r) / (2 * L1 * L2p)));
+  const gamma = Math.acos(cosGamma);
+  const delta = Math.asin(Math.min(1, Lf * Math.sin(beta) / L2));
+  const alphaDown = gamma - delta;
+  const alphaUp = gamma + delta;
+
+  const cosGamma3D = Math.max(-1, Math.min(1, (L2p / L2) * cosGamma));
+  const gamma3D = Math.acos(cosGamma3D);
+  const alpha3D = gamma3D - delta;
+  const spaceArm3D = alpha3D - theta;
+
+  const l2Upright = Math.sqrt(a * a + (IK_L1_SEAT * s - b) ** 2 + dz * dz);
+  let betaReqDeg = null;
+  if (l2Upright <= Lu + Lf) {
+    const cUp = Math.max(-1, Math.min(1, (Lu * Lu + Lf * Lf - l2Upright * l2Upright) / (2 * Lu * Lf)));
+    betaReqDeg = 180.0 - deg(Math.acos(cUp));
+  }
+
+  const H_pt = { x: 0, y: hHip };
+  const S = { x: L1 * Math.sin(theta), y: hHip + L1 * Math.cos(theta) };
+  const G = { x: a, y: b };
+  const angSH = Math.atan2(H_pt.y - S.y, H_pt.x - S.x);
+  const angSG = Math.atan2(G.y - S.y, G.x - S.x);
+  const Lu_p = Lu * (L2p / L2);
+  const E_down = {
+    x: S.x + Lu_p * Math.cos(angSH + alphaDown),
+    y: S.y + Lu_p * Math.sin(angSH + alphaDown)
+  };
+  const E_up = {
+    x: S.x + Lu_p * Math.cos(angSH + alphaUp),
+    y: S.y + Lu_p * Math.sin(angSH + alphaUp)
+  };
+
+  return {
+    L1, bEff, hHip, Ws, riderH, L2, L2p, dz, r, phi, psi, theta, gamma, delta,
+    alphaDown, alphaUp, gamma3D, alpha3D, spaceArm3D, betaReqDeg,
+    H_pt, S, G, E_down, E_up, angSH, angSG
+  };
+}
+
+function svgEl(tag, attrs, textContent) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, v);
+  if (textContent !== undefined) el.textContent = textContent;
+  return el;
+}
+
+function addAngleArc(svg, cx, cy, radius, ang1Math, ang2Math, color, label, labelRadiusOffset = 16, fillAlpha = 0.14) {
+  let diff = ang2Math - ang1Math;
+  while (diff > Math.PI) diff -= 2 * Math.PI;
+  while (diff < -Math.PI) diff += 2 * Math.PI;
+  const sweep = diff >= 0 ? 0 : 1;
+
+  const x1 = cx + radius * Math.cos(ang1Math);
+  const y1 = cy - radius * Math.sin(ang1Math);
+  const x2 = cx + radius * Math.cos(ang1Math + diff);
+  const y2 = cy - radius * Math.sin(ang1Math + diff);
+  const largeArc = Math.abs(diff) > Math.PI ? 1 : 0;
+
+  svg.appendChild(svgEl("path", {
+    d: `M ${cx} ${cy} L ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} ${sweep} ${x2} ${y2} Z`,
+    fill: color, "fill-opacity": fillAlpha, stroke: "none"
+  }));
+  svg.appendChild(svgEl("path", {
+    d: `M ${x1} ${y1} A ${radius} ${radius} 0 ${largeArc} ${sweep} ${x2} ${y2}`,
+    fill: "none", stroke: color, "stroke-width": 2.2
+  }));
+
+  if (label) {
+    const amid = ang1Math + diff / 2;
+    const lr = radius + labelRadiusOffset;
+    svg.appendChild(svgEl("text", {
+      x: cx + lr * Math.cos(amid),
+      y: cy - lr * Math.sin(amid) + 4,
+      "text-anchor": "middle",
+      "font-size": "12.5",
+      "font-weight": "bold",
+      fill: color
+    }, label));
+  }
+}
+
+function renderDiagramModal() {
+  if (modalRowIdx === null) return;
+  const baseRow = ALL_ROWS.find(r => r._idx === modalRowIdx);
+  const l = modalCustomExact ? modalCustomExact.l : Number(document.getElementById("mRng_l").value);
+  const a = modalCustomExact ? modalCustomExact.a : Number(document.getElementById("mRng_a").value);
+  const b = modalCustomExact ? modalCustomExact.b : Number(document.getElementById("mRng_b").value);
+  const beta = Number(document.getElementById("mRng_beta").value);
+  const hHipBase = Number(document.getElementById("mRng_hhip").value);
+  const riderH = Number(document.getElementById("mRng_rider").value) || 175;
+  const showSpace = document.getElementById("mChkSpace").checked;
+  const showAux = document.getElementById("mChkAux").checked;
+
+  const res = solveIK(l, a, b, beta, hHipBase, riderH);
+  const hHip = res.hHip;
+
+  document.getElementById("mLbl_l").textContent = `${l} mm`;
+  document.getElementById("mLbl_a").textContent = `${a.toFixed(1).replace(/\.0$/, "")} mm`;
+  document.getElementById("mLbl_b").textContent = `${b >= 0 ? "+" : ""}${b.toFixed(1).replace(/\.0$/, "")} mm`;
+  document.getElementById("mLbl_beta").textContent = `${beta}°`;
+  document.getElementById("mLbl_hhip").textContent = riderH === 175 ? `${hHipBase} mm` : `${hHipBase}→${hHip.toFixed(0)} mm`;
+  document.getElementById("mLbl_rider").textContent = `${riderH} cm`;
+
+  const uBtn = document.getElementById("modalUprightBtn");
+  if (res.betaReqDeg !== null) {
+    uBtn.style.display = "inline-block";
+    uBtn.textContent = `直立 θ=0° (β=${res.betaReqDeg.toFixed(1)}°)`;
+  } else {
+    uBtn.style.display = "none";
+  }
+
+  // 1. Sagittal SVG (viewBox 680x430)
+  const svg = document.getElementById("svgModalSagittal");
+  svg.innerHTML = "";
+  const scale = 0.52;
+  const ox = 195, oy = 360;
+  const toSvg = (p) => ({ x: ox + p.x * scale, y: oy - p.y * scale });
+
+  const Seat = toSvg({ x: 0, y: 0 });
+  const H = toSvg(res.H_pt);
+  const S = toSvg(res.S);
+  const G = toSvg(res.G);
+  const Ed = toSvg(res.E_down);
+
+  // Reference lines: seat level & vertical axis at H
+  svg.appendChild(svgEl("line", { x1: 35, y1: Seat.y, x2: 645, y2: Seat.y, stroke: "#cbd5e1", "stroke-dasharray": "4,4", "stroke-width": 1.2 }));
+  svg.appendChild(svgEl("text", { x: 40, y: Seat.y - 6, "font-size": 10.5, fill: "#64748b" }, "シート座面 (b=0)"));
+  if (hHip > 0) {
+    svg.appendChild(svgEl("line", { x1: Seat.x, y1: Seat.y, x2: H.x, y2: H.y, stroke: "#64748b", "stroke-width": 3, "stroke-dasharray": "3,2" }));
+    svg.appendChild(svgEl("line", { x1: 95, y1: H.y, x2: 430, y2: H.y, stroke: "#e2e8f0", "stroke-dasharray": "3,3", "stroke-width": 1.0 }));
+  }
+
+  svg.appendChild(svgEl("line", { x1: H.x, y1: Seat.y + 12, x2: H.x, y2: 24, stroke: "#94a3b8", "stroke-dasharray": "5,4", "stroke-width": 1.3 }));
+  svg.appendChild(svgEl("text", { x: H.x - 6, y: 20, "text-anchor": "end", "font-size": 10.5, fill: "#64748b" }, "鉛直軸"));
+
+  if (showSpace) {
+    svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: S.x, y2: Math.min(Seat.y - 10, S.y + 165), stroke: "#d97706", "stroke-dasharray": "4,4", "stroke-width": 1.3, opacity: 0.75 }));
+  }
+
+  // Optional auxiliary IK chord H-G and S-G
+  if (showAux) {
+    svg.appendChild(svgEl("line", { x1: H.x, y1: H.y, x2: G.x, y2: G.y, stroke: "#94a3b8", "stroke-dasharray": "3,3", "stroke-width": 1.3 }));
+    svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: G.x, y2: G.y, stroke: "#0d9488", "stroke-dasharray": "6,4", "stroke-width": 1.8 }));
+    addAngleArc(svg, H.x, H.y, 122, 0, res.phi, "#64748b", `φ=${deg(res.phi).toFixed(1)}°`, 22, 0.08);
+    addAngleArc(svg, H.x, H.y, 96, res.phi, Math.PI / 2 - res.theta, "#0284c7", `ψ`, 13, 0.07);
+  } else {
+    svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: G.x, y2: G.y, stroke: "#0d9488", "stroke-dasharray": "5,5", "stroke-width": 1.2, opacity: 0.45 }));
+  }
+
+  // Primary theta arc at H (offset left if theta near 0 so label stays clear)
+  const thetaDeg = deg(res.theta);
+  const thetaLabelOff = Math.abs(thetaDeg) < 6 ? 26 : 22;
+  addAngleArc(svg, H.x, H.y, 70, Math.PI / 2, Math.PI / 2 - res.theta, "#2563eb", `θ=${thetaDeg.toFixed(1)}°`, thetaLabelOff, 0.16);
+
+  // Shoulder arcs at S
+  if (showAux) {
+    addAngleArc(svg, S.x, S.y, 88, res.angSH, res.angSG, "#0d9488", `γ=${deg(res.gamma).toFixed(1)}°`, 20, 0.08);
+    addAngleArc(svg, S.x, S.y, 112, res.angSH + res.alphaDown, res.angSG, "#7c3aed", `δ=${deg(res.delta).toFixed(1)}°`, 18, 0.10);
+  }
+  addAngleArc(svg, S.x, S.y, 58, res.angSH, res.angSH + res.alphaDown, "#dc2626", `α_2D=${deg(res.alphaDown).toFixed(1)}°`, 22, 0.16);
+  if (showSpace) {
+    addAngleArc(svg, S.x, S.y, 100, -Math.PI / 2, res.angSH + res.alphaDown, "#d97706", `(α−θ)_2D=${deg(res.alphaDown - res.theta).toFixed(1)}°`, 24, 0.10);
+  }
+
+  // Body links: Torso H-S, Upper Arm S-Ed, Forearm Ed-G
+  svg.appendChild(svgEl("line", { x1: H.x, y1: H.y, x2: S.x, y2: S.y, stroke: "#2563eb", "stroke-width": 6.5, "stroke-linecap": "round" }));
+  svg.appendChild(svgEl("line", { x1: S.x, y1: S.y, x2: Ed.x, y2: Ed.y, stroke: "#dc2626", "stroke-width": 5, "stroke-linecap": "round" }));
+  svg.appendChild(svgEl("line", { x1: Ed.x, y1: Ed.y, x2: G.x, y2: G.y, stroke: "#ef4444", "stroke-width": 4.5, "stroke-linecap": "round" }));
+
+  // Elbow bend angle beta placed cleanly along outside bisector
+  const angSE = Math.atan2(res.E_down.y - res.S.y, res.E_down.x - res.S.x);
+  const angEG = Math.atan2(res.G.y - res.E_down.y, res.G.x - res.E_down.x);
+  svg.appendChild(svgEl("line", { x1: Ed.x, y1: Ed.y, x2: Ed.x + 42 * Math.cos(angSE), y2: Ed.y - 42 * Math.sin(angSE), stroke: "#ef4444", "stroke-dasharray": "3,3", "stroke-width": 1.3 }));
+  addAngleArc(svg, Ed.x, Ed.y, 28, angSE, angEG, "#b91c1c", `β=${beta}°`, 20, 0.15);
+
+  // Dimension lines a (below Seat.y) and b (vertical at G.x)
+  svg.appendChild(svgEl("line", { x1: Seat.x, y1: Seat.y + 32, x2: G.x, y2: Seat.y + 32, stroke: "#94a3b8", "stroke-width": 1.2 }));
+  svg.appendChild(svgEl("line", { x1: Seat.x, y1: Seat.y + 24, x2: Seat.x, y2: Seat.y + 38, stroke: "#94a3b8", "stroke-width": 1.2 }));
+  svg.appendChild(svgEl("line", { x1: G.x, y1: Seat.y + 24, x2: G.x, y2: Seat.y + 38, stroke: "#94a3b8", "stroke-width": 1.2 }));
+  svg.appendChild(svgEl("text", { x: (Seat.x + G.x) / 2, y: Seat.y + 49, "text-anchor": "middle", "font-size": 11.5, fill: "#334155", "font-weight": "bold" }, `前方距離 a = ${a.toFixed(1).replace(/\.0$/, "")} mm`));
+
+  if (Math.abs(b) >= 10) {
+    const dimX = G.x + 18;
+    svg.appendChild(svgEl("line", { x1: dimX, y1: Seat.y, x2: dimX, y2: G.y, stroke: "#94a3b8", "stroke-width": 1.2 }));
+    svg.appendChild(svgEl("text", {
+      x: dimX + 6, y: (Seat.y + G.y) / 2 + 4,
+      "font-size": 11, fill: "#475569", "font-weight": "bold"
+    }, `b=${b >= 0 ? "+" : ""}${b.toFixed(0)}`));
+  }
+
+  // Joints placed on non-colliding sides
+  const jointSpecs = [
+    [H, "#1e40af", hHip > 0 ? `H (股関節 +${Math.round(hHip)})` : "H (座面)", -4, 17, "end"],
+    [S, "#1d4ed8", "S (肩)", -10, -10, "end"],
+    [Ed, "#b91c1c", "E (肘)", -12, 16, "end"],
+    [G, "#0f766e", "G (グリップ)", 8, -12, "start"],
+  ];
+  for (const [pt, col, lbl, dx, dy, anchor] of jointSpecs) {
+    svg.appendChild(svgEl("circle", { cx: pt.x, cy: pt.y, r: 5.5, fill: "#fff", stroke: col, "stroke-width": 2.6 }));
+    svg.appendChild(svgEl("text", {
+      x: pt.x + dx, y: pt.y + dy,
+      "text-anchor": anchor,
+      "font-size": 12, "font-weight": "bold", fill: col
+    }, lbl));
+  }
+
+  // 2. Top-down 3D SVG (viewBox 520x295)
+  const svgTop = document.getElementById("svgModalTop");
+  svgTop.innerHTML = "";
+  const tScale = 0.23;
+  const tx0 = 110, tyMid = 156;
+  svgTop.appendChild(svgEl("line", { x1: 20, y1: tyMid, x2: 500, y2: tyMid, stroke: "#cbd5e1", "stroke-dasharray": "4,4", "stroke-width": 1.2 }));
+  svgTop.appendChild(svgEl("text", { x: 24, y: tyMid - 6, "font-size": 10.5, fill: "#64748b" }, "車体中心線"));
+
+  const zS = (res.Ws / 2) * tScale;
+  const zG = ((res.Ws / 2) + res.dz) * tScale;
+  const sX = tx0 + res.S.x * tScale;
+  const gX = tx0 + res.G.x * tScale;
+  const hX = tx0;
+
+  // Shoulders & handlebar
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid - zS, x2: sX, y2: tyMid + zS, stroke: "#2563eb", "stroke-width": 4 }));
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid - zS, x2: gX, y2: tyMid - zS, stroke: "#0d9488", "stroke-dasharray": "5,4", "stroke-width": 2.2 }));
+  svgTop.appendChild(svgEl("text", { x: (sX + gX) / 2, y: tyMid - zS + 16, "text-anchor": "middle", "font-size": 10.5, fill: "#0d9488", "font-weight": "bold" }, `投影 L2p = ${res.L2p.toFixed(1)}`));
+
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid - zS, x2: gX, y2: tyMid - zG, stroke: "#dc2626", "stroke-width": 3.5 }));
+  svgTop.appendChild(svgEl("line", { x1: sX, y1: tyMid + zS, x2: gX, y2: tyMid + zG, stroke: "#dc2626", "stroke-width": 2.2, opacity: 0.55 }));
+  svgTop.appendChild(svgEl("text", { x: (sX + gX) / 2, y: Math.max(18, tyMid - zG - 10), "text-anchor": "middle", "font-size": 10.5, fill: "#dc2626", "font-weight": "bold" }, `実長 L2 = ${res.L2.toFixed(1)} mm`));
+
+  svgTop.appendChild(svgEl("line", { x1: gX, y1: tyMid - zG, x2: gX, y2: tyMid + zG, stroke: "#334155", "stroke-width": 4, "stroke-linecap": "round" }));
+  svgTop.appendChild(svgEl("line", { x1: gX, y1: tyMid - zS, x2: gX, y2: tyMid - zG, stroke: "#7c3aed", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("text", { x: gX + 8, y: tyMid - (zS + zG) / 2 + 4, "font-size": 10.5, fill: "#7c3aed", "font-weight": "bold" }, `Δw=${res.dz.toFixed(1)}`));
+
+  svgTop.appendChild(svgEl("line", { x1: hX, y1: tyMid, x2: sX, y2: tyMid, stroke: "#2563eb", "stroke-width": 4 }));
+  svgTop.appendChild(svgEl("circle", { cx: hX, cy: tyMid, r: 4.5, fill: "#fff", stroke: "#1e40af", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("circle", { cx: sX, cy: tyMid - zS, r: 4.5, fill: "#fff", stroke: "#1d4ed8", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("circle", { cx: gX, cy: tyMid - zG, r: 4.5, fill: "#fff", stroke: "#0f766e", "stroke-width": 2.5 }));
+  svgTop.appendChild(svgEl("text", { x: hX, y: tyMid + 16, "text-anchor": "middle", "font-size": 11, fill: "#1e40af", "font-weight": "bold" }, "H"));
+  svgTop.appendChild(svgEl("text", { x: sX - 10, y: tyMid - zS - 7, "font-size": 11, fill: "#1d4ed8", "font-weight": "bold" }, "S"));
+  svgTop.appendChild(svgEl("text", { x: gX + 8, y: tyMid - zG - 2, "font-size": 11, fill: "#0f766e", "font-weight": "bold" }, "G"));
+
+  const diff3D = deg(res.gamma3D) - deg(res.gamma);
+  document.getElementById("mMetricsBox").innerHTML = `
+    <div class="diag-metric"><div class="k">体幹前傾角 θ</div><div class="v" style="color:#2563eb;">${deg(res.theta).toFixed(1)}°</div></div>
+    <div class="diag-metric"><div class="k">3D肩関節屈曲角 α_3D (γ_3D - δ)</div><div class="v" style="color:#dc2626;">${deg(res.alpha3D).toFixed(1)}° <span style="font-size:0.74rem;color:#64748b;">(2D: ${deg(res.alphaDown).toFixed(1)}°)</span></div></div>
+    <div class="diag-metric"><div class="k">空間上腕角 (α_3D - θ)</div><div class="v" style="color:#d97706;">${deg(res.spaceArm3D).toFixed(1)}°</div></div>
+    <div class="diag-metric"><div class="k">2D γ vs 3D γ_3D（横開き補正）</div><div class="v" style="color:#0d9488;">${deg(res.gamma).toFixed(2)}° → ${deg(res.gamma3D).toFixed(2)}° (+${diff3D.toFixed(2)}°)</div></div>
+  `;
+}
+
+function openDiagramModal(idx, forceBeta35 = false) {
+  const row = ALL_ROWS.find(r => r._idx === idx);
+  if (!row) return;
+  modalRowIdx = idx;
+  modalCustomExact = { l: row.l_mm, a: row.a_mm, b: row.b_mm };
+
+  document.getElementById("modalCatBadge").innerHTML = catBadge(row.category);
+  document.getElementById("modalGenreBadge").innerHTML = genreBadge(row.genre);
+  document.getElementById("modalModelTitle").textContent = row.model;
+  const m3 = get3DMetrics(row);
+  const w003 = row.f003[state.riderH].toFixed(1);
+  const w023 = row.f023[state.riderH].toFixed(1);
+  const betaTxt = m3.betaReq === null ? "直立θ=0°: 到達不可" : `直立θ=0°時 β_req=${m3.betaReq.toFixed(1)}°`;
+  document.getElementById("modalReachBadge").textContent =
+    `${state.riderH}cm腕伸展率: 0.03t=${w003}% / 0.23t=${w023}% ・ ${betaTxt}`;
+
+  document.getElementById("mRng_l").value = row.l_mm;
+  document.getElementById("mRng_a").value = row.a_mm;
+  document.getElementById("mRng_b").value = row.b_mm;
+  document.getElementById("mRng_beta").value = forceBeta35 ? 35 : state.beta;
+  document.getElementById("mRng_hhip").value = 80;
+  document.getElementById("mRng_rider").value = state.riderH;
+
+  document.getElementById("diagramModal").classList.add("open");
+  renderDiagramModal();
+}
+
+function closeDiagramModal() {
+  document.getElementById("diagramModal").classList.remove("open");
+  modalRowIdx = null;
+}
+
+function stepDiagramModal(delta) {
+  if (modalRowIdx === null) return;
+  const filtered = getFilteredRows();
+  const rows = sortRows(filtered);
+  const pos = rows.findIndex(r => r._idx === modalRowIdx);
+  if (pos === -1 || rows.length === 0) return;
+  const nextPos = (pos + delta + rows.length) % rows.length;
+  openDiagramModal(rows[nextPos]._idx);
+}
+
+["mRng_l", "mRng_a", "mRng_b", "mRng_beta", "mRng_hhip", "mRng_rider", "mChkSpace", "mChkAux"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
+    if (id.startsWith("mRng_") && id !== "mRng_beta" && id !== "mRng_hhip" && id !== "mRng_rider") modalCustomExact = null;
+    renderDiagramModal();
+  });
+});
+
+document.getElementById("modalCloseBtn").addEventListener("click", closeDiagramModal);
+document.getElementById("modalPrevBtn").addEventListener("click", () => stepDiagramModal(-1));
+document.getElementById("modalNextBtn").addEventListener("click", () => stepDiagramModal(1));
+document.getElementById("modalResetBtn").addEventListener("click", () => {
+  if (modalRowIdx !== null) openDiagramModal(modalRowIdx, true);
+});
+document.getElementById("modalUprightBtn").addEventListener("click", () => {
+  const row = ALL_ROWS.find(r => r._idx === modalRowIdx);
+  if (!row) return;
+  const l = modalCustomExact ? modalCustomExact.l : Number(document.getElementById("mRng_l").value);
+  const a = modalCustomExact ? modalCustomExact.a : Number(document.getElementById("mRng_a").value);
+  const b = modalCustomExact ? modalCustomExact.b : Number(document.getElementById("mRng_b").value);
+  const hHipBase = Number(document.getElementById("mRng_hhip").value);
+  const riderH = Number(document.getElementById("mRng_rider").value) || 175;
+  const rCheck = solveIK(l, a, b, 35, hHipBase, riderH);
+  if (rCheck.betaReqDeg === null) return;
+  document.getElementById("mRng_beta").value = rCheck.betaReqDeg;
+  renderDiagramModal();
+});
+document.getElementById("diagramModal").addEventListener("click", e => {
+  if (e.target.id === "diagramModal") closeDiagramModal();
+});
+document.addEventListener("keydown", e => {
+  if (modalRowIdx === null) return;
+  if (e.key === "Escape") closeDiagramModal();
+  else if (e.key === "ArrowLeft" && document.activeElement?.type !== "range") stepDiagramModal(-1);
+  else if (e.key === "ArrowRight" && document.activeElement?.type !== "range") stepDiagramModal(1);
+});
+
+renderTable();
+</script>
+</body>
+</html>

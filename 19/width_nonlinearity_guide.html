@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>なぜ実効ハンドル幅 l_grip だけが 2乗オーダーで強く影響するのか — 数式＆図解</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #dce3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --red: #dc2626;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --amber: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  .container { max-width: 1280px; margin: 0 auto; }
+  h1 { font-size: 1.45rem; margin: 0 0 6px 0; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 16px; }
+  .nav-links { margin-top: 4px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .nav-links a { color: var(--blue); text-decoration: none; font-weight: bold; font-size: 0.88rem; }
+  .nav-links a:hover { text-decoration: underline; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 1.08rem;
+    margin: 0 0 12px 0;
+    border-left: 4px solid var(--blue);
+    padding-left: 10px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .presets span.lbl { font-size: 0.85rem; font-weight: bold; color: var(--muted); }
+  button.preset {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-size: 0.84rem;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  button.preset:hover { border-color: var(--blue); color: var(--blue); }
+  button.preset.active {
+    background: var(--blue);
+    color: #fff;
+    border-color: var(--blue);
+    font-weight: bold;
+  }
+  select.bike-select {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 5px 10px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    background: #fff;
+  }
+
+  .ctrl-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 820px) { .ctrl-row { grid-template-columns: 1fr; } }
+  .ctrl {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: bold;
+    margin-bottom: 4px;
+  }
+  .ctrl input[type="range"] { width: 100%; }
+  .ctrl .hint { font-size: 0.76rem; color: var(--muted); margin-top: 2px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 12px;
+  }
+  .kpi .k { font-size: 0.78rem; color: var(--muted); }
+  .kpi .v { font-size: 1.08rem; font-weight: bold; margin-top: 2px; }
+  .kpi .sub { font-size: 0.76rem; color: #475569; margin-top: 2px; }
+
+  #svgCircle, #svgParabola, #svg107 {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #fcfdff;
+    border: 1px solid #eef2f7;
+    border-radius: 8px;
+  }
+  #svgCircle text, #svgParabola text, #svg107 text {
+    paint-order: stroke;
+    stroke: #fcfdff;
+    stroke-width: 3.5px;
+    stroke-linejoin: round;
+  }
+
+  /* Math formatting */
+  .math-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+    font-size: 0.9rem;
+  }
+  .math-step-title {
+    font-weight: bold;
+    font-size: 0.84rem;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+  .eq-line {
+    font-size: 0.98rem;
+    padding: 4px 0;
+    overflow-x: auto;
+    text-align: center;
+  }
+  .eq-line .katex-display { margin: 0.25em 0; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 3px;
+    font-size: 0.92em;
+    line-height: 1.15;
+  }
+  .frac .num {
+    border-bottom: 1.2px solid #1e293b;
+    padding: 0 4px 2px 4px;
+  }
+  .frac .den {
+    padding: 2px 4px 0 4px;
+  }
+  .hi-blue { color: var(--blue); font-weight: bold; }
+  .hi-red { color: var(--red); font-weight: bold; }
+  .hi-teal { color: var(--teal); font-weight: bold; }
+  .hi-purple { color: var(--purple); font-weight: bold; }
+  .hi-amber { color: var(--amber); font-weight: bold; }
+
+  .toggle-bar {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+    margin: 8px 0 6px 0;
+    align-items: center;
+  }
+
+  table.cmp-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 8px;
+  }
+  table.cmp-table th, table.cmp-table td {
+    border: 1px solid var(--border);
+    padding: 7px 10px;
+    text-align: left;
+  }
+  table.cmp-table th { background: #f1f5f9; }
+  code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, monospace;
+    font-size: 0.84em;
+  }
+  .scatter-wrap { position: relative; }
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    background: rgba(15, 23, 42, 0.94);
+    color: #fff;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    display: none;
+    z-index: 50;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  }
+  .callout {
+    background: #eff6ff;
+    border-left: 4px solid var(--blue);
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    margin-top: 8px;
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script>
+  window.renderKatexIn = function(root) {
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(root || document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "svg", "option"],
+        throwOnError: false
+      });
+    }
+  };
+  document.addEventListener("DOMContentLoaded", function() { window.renderKatexIn(document.body); });
+</script>
+</head>
+<body>
+<div class="container">
+  <h1>なぜ実効ハンドル幅 \(l_{\text{grip}}\) だけが「ほぼ 2乗」の非線形で強く影響するのか</h1>
+  <div class="subtitle">
+    身長変化（例：175 cm → 160 cm）を「車体側 \(1/k\) 倍（+9.4%）」に換算したとき、前後 \(a\)・高さ \(b\) と異なり、幅由来の横開き残差 \(\Delta w\) と腕ロス \(\Delta L_2\) だけが非線形に急増する仕組みと全113車種の挙動を可視化します。
+    <div class="nav-links">
+      <a href="index.html">← 第19回補足トップへ</a>
+      <a href="motorcycle_table.html">← 全113車種 比較表＆2面散布図</a>
+      <a href="angle_diagram.html">↗ 3D 2リンクモデル図解</a>
+      <a href="model_derivation.html">↗ モデルの計算式・導出</a>
+    </div>
+  </div>
+
+  <!-- Control Panel -->
+  <div class="card">
+    <div class="presets">
+      <span class="lbl">代表車種：</span>
+      <button class="preset" data-model="CBR1000RR-R">CBR1000RR-R (幅狭SS)</button>
+      <button class="preset" data-model="CB400SF">CB400SF (直立基準)</button>
+      <button class="preset" data-model="BOLT">BOLT (クルーザー)</button>
+      <button class="preset active" data-model="V-Strom 800">V-Strom 800 (最広ADV)</button>
+      <button class="preset" data-model="Africa Twin">Africa Twin (ADV)</button>
+      <button class="preset" data-model="VERSYS 1000">VERSYS 1000 (ADV)</button>
+      <span class="lbl" style="margin-left:6px;">全113車種：</span>
+      <select class="bike-select" id="bikeSelect"></select>
+    </div>
+
+    <div class="ctrl-row">
+      <div class="ctrl">
+        <label><span>比較ライダー身長 \(t\)</span><span id="lbl_t" class="hi-blue">160 cm</span></label>
+        <input type="range" id="rng_t" min="150" max="185" step="1" value="160" />
+        <div class="hint" id="hint_k">基準175cmに対する比 k = 0.9143（1/k = 1.0938 = +9.4%）</div>
+      </div>
+      <div class="ctrl">
+        <label><span>ハンドル全幅 \(l\)</span><span id="lbl_l" class="hi-purple">975 mm</span></label>
+        <input type="range" id="rng_l" min="650" max="1020" step="5" value="975" />
+        <div class="hint" id="hint_lg">握り中心間実効幅 \(l_{\text{grip}} = l - 140 = 835\,\text{mm}\)</div>
+      </div>
+      <div class="ctrl">
+        <label><span>（参考）ハンドル幅カット検証</span><span id="lbl_cut">±0 mm</span></label>
+        <input type="range" id="rng_cut" min="-80" max="0" step="10" value="0" />
+        <div class="hint" id="hint_cut">例：−40 mm（片側20mm詰め）で幅由来ペナルティを圧縮</div>
+      </div>
+    </div>
+
+    <div class="kpi-grid" id="kpiGrid"></div>
+  </div>
+
+  <!-- Section 1: Right Triangle & Taylor Expansion -->
+  <div class="card">
+    <h2>1. 幾何学の出発点：ピタゴラスの定理から 2次式 \(\Delta L_2 \approx \frac{\Delta w^2}{2 L_{2,0}}\) が生まれるまで</h2>
+    <div class="grid-2">
+      <div>
+        <svg id="svgCircle" viewBox="0 0 640 370"></svg>
+        <div class="callout" id="circleCallout"></div>
+      </div>
+      <div>
+        <div class="math-box">
+          <div class="math-step-title">ステップ①：横開き \(\Delta w\) の定義（肩幅 \(W_{\text{sh},0} = 390\,\text{mm}\) を差し引く）</div>
+          <div class="eq-line">
+            \[ \Delta w_{175} = \frac{l_{\text{grip}} - W_{\text{sh},0}}{2}, \qquad \textcolor{#7c3aed}{\Delta w_{\text{換算}}} = \frac{l_{\text{grip}}/k - W_{\text{sh},0}}{2} \]
+          </div>
+          <div style="font-size:0.83rem;color:#475569;margin-top:4px;">
+            左右グリップ握り中心はバーエンドから各 \(70\,\text{mm}\) 内側にあるため、実効幅は \(l_{\text{grip}} = l - 140\,\text{mm}\) となり、肩幅 \(W_{\text{sh},0} = 390\,\text{mm}\) を引いた \(l_{\text{grip}} - W_{\text{sh},0}\) は全幅基準の \(l - W_s\)（\(W_s = 530\,\text{mm}\)）に一致します。<br>
+            <b>ここで第1の増幅が起きます：</b> \(a\) は着座原点 \(0\) 基準（有効高さ \(b' = b/k - 80\) の差し引きも肩幅 \(390\,\text{mm}\) に比べ小さい）のためほぼ \(1/k\) 倍になるだけですが、\(\Delta w\) は分母から大きな肩幅 \(390\,\text{mm}\) を差し引いています。\(l_{\text{grip}}\) が \(1/k\) 倍（+9.4%）になると、分子の増加量は元の全幅に比例して増える一方、割られる元の値は肩幅を引いた分だけ小さくなるため、<span id="step1Stat" class="hi-purple">\(\Delta w\) の増加率は +9.4% を大きく上回ります</span>。
+          </div>
+        </div>
+
+        <div class="math-box">
+          <div class="math-step-title">ステップ②：三平方の定理と \(\sqrt{1 - u} \approx 1 - \frac{u}{2}\) による近似</div>
+          <div class="eq-line">
+            \[ L_{2,\text{proj}} = \sqrt{L_{2,0}^2 - \Delta w^2} = L_{2,0}\sqrt{1 - \left(\frac{\Delta w}{L_{2,0}}\right)^2} \]
+          </div>
+          <div class="eq-line">
+            \[ \approx L_{2,0}\left(1 - \frac{1}{2}\left(\frac{\Delta w}{L_{2,0}}\right)^2\right) = L_{2,0} - \frac{\textcolor{#dc2626}{\Delta w^2}}{2 L_{2,0}} \]
+          </div>
+          <div class="eq-line" style="margin-top:4px;border-top:1px dashed #cbd5e1;padding-top:6px;">
+            \[ \Rightarrow \text{横開きによる腕ロス}\quad \textcolor{#dc2626}{\Delta L_2} = L_{2,0} - L_{2,\text{proj}} \approx \frac{\textcolor{#dc2626}{\Delta w^2}}{2 L_{2,0}} \]
+          </div>
+          <div style="font-size:0.81rem;color:#475569;margin-top:4px;">
+            ※ \(L_{2,0} = 620.0\,\text{mm}\)（175cm・肘曲げ \(\beta = 35^\circ\) 時の直線腕長）。展開変数 \(u = (\Delta w / L_{2,0})^2\) が \(1\) より小さい範囲で成立し、高次項はすべて正のため厳密値は 2次近似よりさらにわずかに大きくなります。
+          </div>
+          <div style="font-size:0.82rem;color:#475569;margin-top:4px;" id="step2ApproxCheck"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Parabola Slope x Step Width -->
+  <div class="card">
+    <h2>2. なぜ \(l_{\text{grip}}^2\) で増えるのか：傾きと踏み幅の積</h2>
+    <div class="grid-2">
+      <div>
+        <div class="toggle-bar">
+          <label><input type="checkbox" id="chkCmpBikes" checked /> 比較用：CBR1000RR-R（底の平らな領域）を同時に表示</label>
+        </div>
+        <svg id="svgParabola" viewBox="0 0 640 380"></svg>
+      </div>
+      <div>
+        <div class="math-box">
+          <div class="math-step-title">ステップ③：増分 \(\delta(\Delta L_2)\) の導出（変化後 − 変化前の引き算展開）</div>
+          <div class="eq-line">
+            \[ \delta = \delta(\Delta w) = \Delta w_{\text{換算}} - \Delta w_{175} = \frac{l_{\text{grip}}}{2}\left(\frac{1}{k} - 1\right) \]
+          </div>
+          <div class="eq-line" style="margin-top:4px;">
+            \[ \delta(\Delta L_2) \approx \frac{(\Delta w + \delta)^2 - \Delta w^2}{2 L_{2,0}} = \frac{2\Delta w\cdot\delta + \delta^2}{2 L_{2,0}} = \textcolor{#0d9488}{\frac{\Delta w + \delta/2}{L_{2,0}}} \times \textcolor{#7c3aed}{\delta} \]
+          </div>
+          <div class="eq-line" style="margin-top:2px;">
+            \[ \Rightarrow\ \textcolor{#dc2626}{\delta(\Delta L_2)} \approx \textcolor{#0d9488}{\frac{\Delta w}{L_{2,0}}} \times \textcolor{#7c3aed}{\delta(\Delta w)} = \textcolor{#0d9488}{\frac{l_{\text{grip}} - W_{\text{sh},0}}{2 L_{2,0}}} \times \textcolor{#7c3aed}{\frac{l_{\text{grip}}}{2}\left(\frac{1}{k} - 1\right)} \]
+          </div>
+          <div style="font-size:0.83rem;color:#475569;margin-top:6px;">
+            （微小項 \(\delta/2\) を落とし、分子・分母の <b>2</b> を約分した1次形。なお本節・第3節の \(\delta(\cdot)\) は肘ずれ角 \(\delta_{\text{arm}}\) ではなく「身長変化による増分」を表します）。さらに2つの分数がどちらも分子に <b>\(l_{\text{grip}}\)</b> を含むため、積は実効的に <b>\(l_{\text{grip}}^2\) オーダー</b> になります：
+            <ul style="margin:6px 0 0 18px;padding:0;">
+              <li><span class="hi-teal">因子①（坂の傾き \(\Delta w / L_{2,0}\)）</span>：最初から腕が横へ大きく開いている車ほど、同じ 1 mm の横移動でも側面成分が大きく削られます（中点 \(\Delta w + \delta/2\) の傾きを使うと左図の放物線段差と厳密一致します）。</li>
+              <li><span class="hi-purple">因子②（踏み幅 \(\delta(\Delta w)\)）</span>：一律 \(1/k\) 倍（+9.4%）の拡大量そのものも、元の \(l_{\text{grip}}\) が広い車ほど大きい。</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="math-box">
+          <div class="math-step-title">現在の選択設定での厳密分解と体幹角 \(\Delta\theta_{\text{width}}\)</div>
+          <div id="step3LiveBox" style="font-size:0.86rem;line-height:1.65;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: All 113 Bikes Empirical Plot -->
+  <div class="card">
+    <h2>3. 全113車種のプロット：\(l_{\text{grip}}\) と幅由来の体幹前傾増分 \(\Delta\theta_{\text{width}}\)</h2>
+    <div class="math-box" style="margin-bottom:12px;">
+      <div class="math-step-title">縦軸の意味：前節の腕ロス \(\delta(\Delta L_2)\ [\text{mm}]\) に車種ごとの角度感度 \(s\ [^\circ/\text{mm}]\) を掛ける</div>
+      <div style="font-size:0.85rem;color:#334155;">
+        第2節で求めた \(\delta(\Delta L_2)\) は腕の長さロス（単位 mm）です。これを縦軸の体幹前傾増分 \(\Delta\theta_{\text{width}}\)（単位 \(^\circ\)）へ換算するには、腕長 \(1\,\text{mm}\) の短縮で上体が何\(^\circ\)倒れるかを表す<strong>角度感度 \(s\)</strong> を外から掛けます。
+      </div>
+      <div class="eq-line" style="margin-top:4px;">
+        \[ \Delta\theta_{\text{width}} \approx \underbrace{\left(\frac{180^\circ}{\pi}\cdot\frac{L_{2,\text{proj}}}{L_1'\, r \sin\psi}\right)}_{\text{角度感度 } s\ [^\circ/\text{mm}]} \times \underbrace{\delta(\Delta L_2)}_{\text{第2節の腕ロス } [\text{mm}]} \]
+      </div>
+      <div style="font-size:0.82rem;color:#475569;margin-top:4px;">
+        ここで \(r = \sqrt{(a/k)^2 + (b/k - h_{\text{hip},0})^2}\) は股関節〜グリップ距離（\(h_{\text{hip},0} = 80\,\text{mm}\)）、\(L_1' = 505.0\,\text{mm}\) は有効体幹長、\(\psi = \angle SHG\) は体幹 \(HS\) と線分 \(HG\) が股関節 \(H\) でなす内角です（<a href="arm_loss_sensitivity.html" style="color:var(--blue);font-weight:bold;">微分導出と車種比較 ↗</a>）。下のグラフの各点は各車種の \(s\) と高次項を含めた厳密値 \(\Delta\theta_{\text{width}}\)、破線は角度感度に全113車種の中央値 \(s_{\text{med}}\) だけを固定して掛けた 2次近似基準線です。
+      </div>
+    </div>
+    <div class="toggle-bar">
+      <span style="color:var(--muted);font-size:0.83rem;">縦軸：幅由来の体幹前傾増分 \(\Delta\theta_{\text{width}}\ [^\circ]\)／ 破線：感度中央値 \(s_{\text{med}}\) を固定した 2次近似基準線</span>
+      <span style="color:var(--muted);font-size:0.82rem;margin-left:auto;">※ 点にマウスを合わせると詳細表示／クリックで上の図へ反映</span>
+    </div>
+    <div class="scatter-wrap">
+      <svg id="svg107" viewBox="0 0 1160 400"></svg>
+    </div>
+    <div class="callout" style="margin-top:10px;font-size:0.85rem;">
+      <b>破線から上へ離れる理由：</b>最広幅帯の V-Strom 800 等では 2 次近似を超える高次項（4 次以上）が上振れ分に加わります。一方、中程度の幅でも SEROW 250・X-ADV・Africa Twin 等が上側へ離れる主因は、ハンドルが手前にあって距離 \(r\) が短いため、角度感度 \(s\) の分母 \(r\sin\psi\) が小さくなり同じ \(1\,\text{mm}\) の腕ロスがより大きな体幹角変化に変換される点にあります（<a href="arm_loss_sensitivity.html" style="color:var(--blue);font-weight:bold;">数式と数値比較で見る ↗</a>）。
+    </div>
+  </div>
+
+  <!-- Section 4: Contrast Table (a, b vs l_grip) -->
+  <div class="card">
+    <h2>4. 前後 \(a\)・高さ \(b\)（1次効果）と 幅 \(l_{\text{grip}}\)（2次効果）の対比</h2>
+    <table class="cmp-table">
+      <thead>
+        <tr>
+          <th style="width:18%;">比較項目</th>
+          <th style="width:40%;">前方距離 \(a\)・高さ \(b\)</th>
+          <th style="width:42%;">実効ハンドル幅 \(l_{\text{grip}} = l - 140\,\text{mm}\)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>基準となる原点</b></td>
+          <td><b>着座位置（0 基準）</b></td>
+          <td><b>肩関節中心間幅 \(W_{\text{sh},0} = 390\,\text{mm}\)（差し引き基準）</b></td>
+        </tr>
+        <tr>
+          <td><b>\(1/k\) 換算時の拡大率</b></td>
+          <td>車体座標がそのまま <b>\(1/k\) 倍（160cmで +9.4%）</b></td>
+          <td>\(l_{\text{grip}}\) が \(1/k\) 倍でも、\(W_{\text{sh},0}\) を引いた残差 \(\Delta w\) の増加率は <b>+17.6%〜+33.0%</b> に拡大</td>
+        </tr>
+        <tr>
+          <td><b>腕・角度への入り方</b></td>
+          <td>\(r = \sqrt{a^2 + b'^2},\ \varphi = \mathrm{atan2}(b', a)\) に <b>1乗（線形）的</b> に入る</td>
+          <td>\(L_{2,\text{proj}} \approx L_{2,0} - \textcolor{#dc2626}{\dfrac{\Delta w^2}{2 L_{2,0}}}\) の形で <b>2乗（非線形）</b> で側面投影腕長を縮める</td>
+        </tr>
+        <tr>
+          <td><b>小柄ライダーへの実車負担</b></td>
+          <td>CBR1000RR-R や BOLT のような「\(a\) が元々長い車種」でハンドルまでの距離と前傾の増加に直接表れる</td>
+          <td>V-Strom 800（\(l=975\)）や Africa Twin（\(l=960\)）など幅広 ADV では \(\Delta\theta\) 増分の <b>約39〜41%</b> を占める（腰がつんのめるわけではなく、<b>水平腕開き角の拡大と肘余裕 \(\beta_{\text{req}}\) の減少＝操舵・取り回し負担</b>として現れる）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const BIKES = [{"model": "CBR1000RR-R", "genre": "SS", "l": 685.0, "a": 680.0, "b": 27.0}, {"model": "YZF-R1", "genre": "SS", "l": 690.0, "a": 657.0, "b": 0.0}, {"model": "YZF-R7", "genre": "SS", "l": 705.0, "a": 629.0, "b": 16.0}, {"model": "ZX-10R", "genre": "SS", "l": 750.0, "a": 597.0, "b": -5.0}, {"model": "ZX-6R", "genre": "SS", "l": 710.0, "a": 575.0, "b": -16.0}, {"model": "XSR900GP", "genre": "カフェ", "l": 690.0, "a": 611.0, "b": 49.0}, {"model": "CBR600RR", "genre": "SS", "l": 685.0, "a": 583.0, "b": 32.0}, {"model": "HAYABUSA", "genre": "ツアラー", "l": 735.0, "a": 580.0, "b": 49.0}, {"model": "HAWK11", "genre": "カフェ", "l": 710.0, "a": 630.0, "b": 115.0}, {"model": "SV650X", "genre": "カフェ", "l": 730.0, "a": 627.0, "b": 119.0}, {"model": "CBR650R", "genre": "ツアラー", "l": 750.0, "a": 617.0, "b": 116.0}, {"model": "YZF-R125/15", "genre": "SS", "l": 725.0, "a": 568.0, "b": 46.0}, {"model": "Ninja H2 SX", "genre": "ツアラー", "l": 790.0, "a": 554.0, "b": 86.0}, {"model": "CBR250RR", "genre": "SS", "l": 725.0, "a": 577.0, "b": 99.0}, {"model": "GSX-R125", "genre": "SS", "l": 700.0, "a": 527.0, "b": 45.0}, {"model": "ZX-25R", "genre": "SS", "l": 750.0, "a": 529.0, "b": 77.0}, {"model": "ZX-4R", "genre": "SS", "l": 765.0, "a": 523.0, "b": 78.0}, {"model": "YZF-R3/25", "genre": "ツアラー", "l": 730.0, "a": 530.0, "b": 129.0}, {"model": "GSX-8R", "genre": "ツアラー", "l": 770.0, "a": 539.0, "b": 155.0}, {"model": "Ninja 650", "genre": "ツアラー", "l": 740.0, "a": 566.0, "b": 189.0}, {"model": "GSX250R", "genre": "ツアラー", "l": 740.0, "a": 523.0, "b": 136.0}, {"model": "Z900RS CAFE", "genre": "カフェ", "l": 845.0, "a": 513.0, "b": 167.0}, {"model": "CBR400R", "genre": "ツアラー", "l": 760.0, "a": 520.0, "b": 149.0}, {"model": "GIXXER SF250", "genre": "ツアラー", "l": 740.0, "a": 509.0, "b": 132.0}, {"model": "Ninja 250", "genre": "ツアラー", "l": 710.0, "a": 494.0, "b": 122.0}, {"model": "Ninja 1000SX", "genre": "ツアラー", "l": 830.0, "a": 495.0, "b": 180.0}, {"model": "Ninja e-1", "genre": "ツアラー", "l": 685.0, "a": 500.0, "b": 140.0}, {"model": "Ninja 400", "genre": "ツアラー", "l": 710.0, "a": 474.0, "b": 117.0}, {"model": "GSX-S1000GT", "genre": "ツアラー", "l": 825.0, "a": 520.0, "b": 227.0}, {"model": "CB1300SB-SP", "genre": "ツアラー", "l": 825.0, "a": 510.0, "b": 277.0}, {"model": "DUCATI Panigale V4", "genre": "SS", "l": 735.0, "a": 656.3, "b": 3.0}, {"model": "Bimota KB4", "genre": "SS", "l": 774.0, "a": 636.0, "b": 14.4}, {"model": "DUCATI Panigale V2", "genre": "SS", "l": 750.0, "a": 617.9, "b": -12.9}, {"model": "DUCATI Superleggera V4", "genre": "SS", "l": 745.0, "a": 639.1, "b": 13.8}, {"model": "TRIUMPH SPEED TRIPLE 1200 RR", "genre": "カフェ", "l": 755.0, "a": 628.2, "b": 21.0}, {"model": "BMW M1000RR", "genre": "SS", "l": 740.0, "a": 639.2, "b": 31.1}, {"model": "BMW S1000RR", "genre": "SS", "l": 740.0, "a": 639.2, "b": 31.1}, {"model": "Aprilia RSV4", "genre": "SS", "l": 735.0, "a": 606.0, "b": -1.2}, {"model": "MV Superveloce 800", "genre": "カフェ", "l": 760.0, "a": 590.8, "b": 6.8}, {"model": "MV Agusta F3", "genre": "SS", "l": 730.0, "a": 592.3, "b": 8.5}, {"model": "KTM RC390", "genre": "SS", "l": 705.0, "a": 631.8, "b": 84.3}, {"model": "KTM RC125", "genre": "SS", "l": 705.0, "a": 640.0, "b": 103.6}, {"model": "Aprilia RS 660", "genre": "SS", "l": 745.0, "a": 564.0, "b": 39.1}, {"model": "Triumph Daytona 660", "genre": "SS", "l": 736.0, "a": 600.2, "b": 96.4}, {"model": "Ducati SuperSport 950", "genre": "ツアラー", "l": 743.0, "a": 596.1, "b": 134.2}, {"model": "Aprilia Tuono V4", "genre": "ネイキッド", "l": 810.0, "a": 573.7, "b": 146.5}, {"model": "TRIUMPH THRUXTON", "genre": "カフェ", "l": 745.0, "a": 546.8, "b": 110.8}, {"model": "Husqvarna Vitpilen 401", "genre": "ネイキッド", "l": 730.0, "a": 560.9, "b": 159.7}, {"model": "Aprilia Tuono 660", "genre": "ネイキッド", "l": 805.0, "a": 533.4, "b": 156.6}, {"model": "MOTO GUZZI V7 Stone Corsa", "genre": "カフェ", "l": 800.0, "a": 486.1, "b": 251.1}, {"model": "SEROW 250", "genre": "オフ", "l": 805.0, "a": 313.0, "b": 260.0}, {"model": "VERSYS 1000", "genre": "ADV", "l": 950.0, "a": 413.0, "b": 262.0}, {"model": "Z900RS", "genre": "ネイキッド", "l": 865.0, "a": 471.0, "b": 290.0}, {"model": "GSX-S125", "genre": "ネイキッド", "l": 745.0, "a": 432.0, "b": 205.0}, {"model": "CB400SF", "genre": "ネイキッド", "l": 745.0, "a": 515.0, "b": 255.0}, {"model": "CB250R", "genre": "ネイキッド", "l": 805.0, "a": 483.0, "b": 214.0}, {"model": "XSR700", "genre": "ネイキッド", "l": 820.0, "a": 509.0, "b": 225.0}, {"model": "Z400", "genre": "ネイキッド", "l": 800.0, "a": 505.0, "b": 201.0}, {"model": "Z H2", "genre": "ネイキッド", "l": 810.0, "a": 532.0, "b": 197.0}, {"model": "GSX-R1000R", "genre": "SS", "l": 705.0, "a": 606.0, "b": 0.0}, {"model": "YZF-R125 (海外仕様)", "genre": "SS", "l": 715.0, "a": 568.0, "b": 70.0}, {"model": "W800 CAFE", "genre": "カフェ", "l": 825.0, "a": 564.0, "b": 117.0}, {"model": "CB1000R", "genre": "ネイキッド", "l": 790.0, "a": 586.0, "b": 213.0}, {"model": "GSX-S750", "genre": "ネイキッド", "l": 785.0, "a": 551.0, "b": 190.0}, {"model": "GSX-S1000", "genre": "ネイキッド", "l": 810.0, "a": 535.0, "b": 210.0}, {"model": "KATANA", "genre": "ネイキッド", "l": 820.0, "a": 525.0, "b": 212.0}, {"model": "BOLT", "genre": "クルーザー", "l": 830.0, "a": 584.0, "b": 353.0}, {"model": "Rebel 1100", "genre": "クルーザー", "l": 850.0, "a": 573.0, "b": 342.0}, {"model": "CB650R", "genre": "ネイキッド", "l": 780.0, "a": 543.0, "b": 236.0}, {"model": "FJR1300", "genre": "ツアラー", "l": 750.0, "a": 536.0, "b": 219.0}, {"model": "Z250", "genre": "ネイキッド", "l": 800.0, "a": 505.0, "b": 191.0}, {"model": "MT-10", "genre": "ネイキッド", "l": 800.0, "a": 520.0, "b": 224.0}, {"model": "Z650", "genre": "ネイキッド", "l": 765.0, "a": 518.0, "b": 214.0}, {"model": "XSR900", "genre": "ネイキッド", "l": 790.0, "a": 506.0, "b": 209.0}, {"model": "Z650RS", "genre": "ネイキッド", "l": 800.0, "a": 529.0, "b": 256.0}, {"model": "GSX-8S", "genre": "ネイキッド", "l": 775.0, "a": 523.0, "b": 240.0}, {"model": "TRACER9 GT", "genre": "ADV", "l": 885.0, "a": 520.0, "b": 297.0}, {"model": "Z900", "genre": "ネイキッド", "l": 825.0, "a": 483.0, "b": 203.0}, {"model": "CB1300SF", "genre": "ネイキッド", "l": 795.0, "a": 530.0, "b": 275.0}, {"model": "CB1100RS", "genre": "ネイキッド", "l": 800.0, "a": 484.0, "b": 197.0}, {"model": "V-Strom 800", "genre": "ADV", "l": 975.0, "a": 469.0, "b": 292.0}, {"model": "Rebel 500", "genre": "クルーザー", "l": 850.0, "a": 530.0, "b": 341.0}, {"model": "ELIMINATOR", "genre": "クルーザー", "l": 785.0, "a": 526.0, "b": 288.0}, {"model": "V-Strom 650", "genre": "ADV", "l": 835.0, "a": 500.0, "b": 274.0}, {"model": "SV650", "genre": "ネイキッド", "l": 760.0, "a": 511.0, "b": 259.0}, {"model": "MT-07", "genre": "ネイキッド", "l": 780.0, "a": 494.0, "b": 237.0}, {"model": "MT-09", "genre": "ネイキッド", "l": 795.0, "a": 500.0, "b": 257.0}, {"model": "V-Strom 1050", "genre": "ADV", "l": 940.0, "a": 469.0, "b": 297.0}, {"model": "NC750X", "genre": "ADV", "l": 845.0, "a": 494.0, "b": 289.0}, {"model": "MT-03/25", "genre": "ネイキッド", "l": 755.0, "a": 487.0, "b": 230.0}, {"model": "Tenere 700", "genre": "ADV", "l": 905.0, "a": 483.0, "b": 307.0}, {"model": "NT1100", "genre": "ADV", "l": 865.0, "a": 481.0, "b": 295.0}, {"model": "GIXXER 250", "genre": "ネイキッド", "l": 805.0, "a": 449.0, "b": 219.0}, {"model": "NIKEN GT", "genre": "ADV", "l": 885.0, "a": 445.0, "b": 255.0}, {"model": "W800", "genre": "ネイキッド", "l": 790.0, "a": 467.0, "b": 243.0}, {"model": "GIXXER 150", "genre": "ネイキッド", "l": 805.0, "a": 449.0, "b": 219.0}, {"model": "VERSYS-X 250 TOURER", "genre": "ADV", "l": 940.0, "a": 453.0, "b": 324.0}, {"model": "CB1100EX", "genre": "ネイキッド", "l": 830.0, "a": 445.0, "b": 257.0}, {"model": "Z125 PRO", "genre": "ネイキッド", "l": 750.0, "a": 406.0, "b": 170.0}, {"model": "Gold Wing", "genre": "ツアラー", "l": 905.0, "a": 421.0, "b": 280.0}, {"model": "MEGURO K3", "genre": "ネイキッド", "l": 925.0, "a": 396.0, "b": 257.0}, {"model": "V-Strom 250", "genre": "ADV", "l": 835.0, "a": 425.0, "b": 282.0}, {"model": "W800 STREET", "genre": "ネイキッド", "l": 925.0, "a": 396.0, "b": 277.0}, {"model": "VFR800X", "genre": "ADV", "l": 870.0, "a": 431.0, "b": 305.0}, {"model": "Africa Twin", "genre": "ADV", "l": 960.0, "a": 393.0, "b": 325.0}, {"model": "X-ADV", "genre": "ADV", "l": 940.0, "a": 376.0, "b": 304.0}, {"model": "KLX230SM", "genre": "オフ", "l": 835.0, "a": 367.0, "b": 250.0}, {"model": "GSX-8TT", "genre": "ネイキッド", "l": 775.0, "a": 539.0, "b": 240.0}, {"model": "GSX-8T", "genre": "ネイキッド", "l": 775.0, "a": 539.0, "b": 240.0}, {"model": "CB1000F", "genre": "ネイキッド", "l": 835.0, "a": 501.0, "b": 275.0}, {"model": "W230", "genre": "ネイキッド", "l": 800.0, "a": 484.0, "b": 278.0}, {"model": "Tenere 700 (2025)", "genre": "ADV", "l": 935.0, "a": 456.0, "b": 340.0}, {"model": "CBR400R FOUR", "genre": "ツアラー", "l": 760.0, "a": 570.0, "b": 125.0}];
+
+const GENRE_COLORS = {
+  "SS": "#dc2626",
+  "カフェ": "#7c3aed",
+  "ツアラー": "#0284c7",
+  "ネイキッド": "#16a34a",
+  "ADV": "#d97706",
+  "オフ": "#65a30d",
+  "クルーザー": "#db2777"
+};
+
+const rad = (d) => d * Math.PI / 180;
+const deg = (r) => r * 180 / Math.PI;
+const BETA = rad(35.0);
+const L1P_0 = 505.0;
+const H_HIP_0 = 80.0;
+const LU_0 = 315.0;
+const LF_0 = 335.0;
+const WSH_0 = 390.0;
+const GRIP_OFF = 140.0;
+const L2_0 = Math.sqrt(LU_0*LU_0 + LF_0*LF_0 - 2*LU_0*LF_0*Math.cos(Math.PI - BETA));
+
+const state = {
+  model: "V-Strom 800",
+  tCm: 160,
+  l: 975,
+  a: 469,
+  b: 292,
+  cutMm: 0
+};
+
+function solveThetaScaled(lGripEq, aEq, bEq) {
+  const dz = Math.max(0, (lGripEq - WSH_0) / 2);
+  const L2p = Math.sqrt(Math.max(1e-6, L2_0*L2_0 - dz*dz));
+  const bp = bEq - H_HIP_0;
+  const r = Math.sqrt(aEq*aEq + bp*bp);
+  const phi = Math.atan2(bp, aEq);
+  const cpsi = Math.max(-1, Math.min(1, (L1P_0*L1P_0 + r*r - L2p*L2p) / (2 * L1P_0 * r)));
+  const theta = 90 - deg(phi + Math.acos(cpsi));
+  return { theta, dz, L2p, loss: L2_0 - L2p };
+}
+
+function analyzeBike(l, a, b, tCm) {
+  const k = (tCm * 10) / 1750.0;
+  const invK = 1.0 / k;
+  const lg = l - GRIP_OFF;
+  const lgEq = lg * invK;
+
+  const base = solveThetaScaled(lg, a, b);
+  const eq = solveThetaScaled(lgEq, a * invK, b * invK);
+
+  // Pure (a, b) scaling holding dz/L2 fixed at 175cm value (= dz175 at L2_0 scale)
+  const abOnly = solveThetaScaled(lg, a * invK, b * invK);
+
+  const dTotal = eq.theta - base.theta;
+  const dAB = abOnly.theta - base.theta;
+  const dWidth = eq.theta - abOnly.theta;
+
+  const dz175 = base.dz;
+  const dzEq = eq.dz;
+  const dDz = dzEq - dz175;
+  const approxLoss175 = (dz175 * dz175) / (2 * L2_0);
+  const approxLossEq = (dzEq * dzEq) / (2 * L2_0);
+  const exactDLoss = eq.loss - base.loss;
+  const approxDLossTangent = (dz175 / L2_0) * dDz;
+  const approxDLossMid = ((dz175 + dzEq) / (2 * L2_0)) * dDz;
+  const sens = exactDLoss > 1e-6 ? dWidth / exactDLoss : 0;
+
+  return {
+    k, invK, lg, lgEq, dz175, dzEq, dDz,
+    L2p175: base.L2p, L2pEq: eq.L2p,
+    loss175: base.loss, lossEq: eq.loss,
+    approxLoss175, approxLossEq,
+    exactDLoss, approxDLossTangent, approxDLossMid,
+    th175: base.theta, thEq: eq.theta,
+    dTotal, dAB, dWidth, sens
+  };
+}
+
+const fmtS = (v, d = 2) => (v >= 0 ? "+" : "") + v.toFixed(d);
+
+function svgEl(tag, attrs = {}, text = null) {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+  if (text !== null) el.textContent = text;
+  return el;
+}
+
+function populateSelect() {
+  const sel = document.getElementById("bikeSelect");
+  const sorted = [...BIKES].sort((x, y) => y.l - x.l || x.model.localeCompare(y.model));
+  sel.innerHTML = sorted.map(b => `<option value="${b.model}">${b.model} (l=${b.l}, l_grip=${b.l - 140})</option>`).join("");
+  sel.value = state.model;
+}
+
+function selectBike(modelName) {
+  const found = BIKES.find(x => x.model === modelName);
+  if (!found) return;
+  state.model = found.model;
+  state.l = found.l;
+  state.a = found.a;
+  state.b = found.b;
+  state.cutMm = 0;
+  document.getElementById("rng_l").value = found.l;
+  document.getElementById("rng_cut").value = 0;
+  document.getElementById("bikeSelect").value = found.model;
+  document.querySelectorAll("button.preset").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.model === found.model);
+  });
+  renderAll();
+}
+
+function renderCircleDiagram(res) {
+  const svg = document.getElementById("svgCircle");
+  svg.innerHTML = "";
+  const sx = 95, sy = 315;
+  const sc = 0.39; // px per mm (620mm * 0.39 = 241.8px)
+  const R = L2_0 * sc;
+
+  // Quarter circle arc from straight ahead (x = sx + R, y = sy) up to side
+  svg.appendChild(svgEl("path", {
+    d: `M ${sx} ${sy - R} A ${R} ${R} 0 0 1 ${sx + R} ${sy}`,
+    fill: "none", stroke: "#cbd5e1", "stroke-width": 1.6, "stroke-dasharray": "4,4"
+  }));
+  // Axes: x = forward reach, y = lateral offset Δz (upward in this SVG)
+  svg.appendChild(svgEl("line", { x1: sx - 20, y1: sy, x2: sx + R + 90, y2: sy, stroke: "#94a3b8", "stroke-width": 1.3 }));
+  svg.appendChild(svgEl("line", { x1: sx, y1: sy + 20, x2: sx, y2: sy - R - 20, stroke: "#94a3b8", "stroke-width": 1.3 }));
+  svg.appendChild(svgEl("text", { x: sx + R + 85, y: sy + 16, "font-size": 11, fill: "#64748b", "text-anchor": "end" }, "側面投影腕長 L2_proj（前方）"));
+  svg.appendChild(svgEl("text", { x: sx + 8, y: sy - R - 8, "font-size": 11, fill: "#64748b" }, "横オフセット Δw [mm]"));
+
+  // Vertical dashed reference line at L2,0
+  svg.appendChild(svgEl("line", { x1: sx + R, y1: sy, x2: sx + R, y2: sy - Math.min(R, res.dzEq * sc + 30), stroke: "#64748b", "stroke-dasharray": "5,4", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("text", { x: sx + R + 4, y: sy - 8, "font-size": 11, fill: "#475569", "font-weight": "bold" }, `L2,0 = ${L2_0.toFixed(1)}`));
+
+  // Draw 175cm triangle (teal) & t cm scaled triangle (purple/red)
+  const drawTri = (dz, L2p, loss, color, labelPrefix, yTagOff) => {
+    const gx = sx + L2p * sc;
+    const gy = sy - dz * sc;
+    // Triangle leg: (sx, sy) -> (gx, sy) -> (gx, gy) -> (sx, sy)
+    svg.appendChild(svgEl("line", { x1: sx, y1: sy, x2: gx, y2: gy, stroke: color, "stroke-width": 2.4 }));
+    svg.appendChild(svgEl("line", { x1: gx, y1: sy, x2: gx, y2: gy, stroke: color, "stroke-width": 1.6, "stroke-dasharray": "3,3" }));
+    svg.appendChild(svgEl("circle", { cx: gx, cy: gy, r: 5, fill: color, stroke: "#fff", "stroke-width": 1.5 }));
+
+    // Red horizontal loss bar from (gx, gy) to (sx + R, gy)
+    svg.appendChild(svgEl("line", { x1: gx, y1: gy, x2: sx + R, y2: gy, stroke: "#dc2626", "stroke-width": 4 }));
+    svg.appendChild(svgEl("text", { x: sx + R + 8, y: gy + 4 + yTagOff, "font-size": 11, fill: color, "font-weight": "bold" },
+      `${labelPrefix}: Δw=${dz.toFixed(1)} → ロス ${loss.toFixed(1)} mm`));
+  };
+
+  drawTri(res.dz175, res.L2p175, res.loss175, "#0d9488", "175cm", 5);
+  if (Math.abs(res.dzEq - res.dz175) > 0.5) {
+    drawTri(res.dzEq, res.L2pEq, res.lossEq, "#7c3aed", `${state.tCm}cm換算`, -5);
+  }
+
+  // Shoulder origin
+  svg.appendChild(svgEl("circle", { cx: sx, cy: sy, r: 5.5, fill: "#2563eb", stroke: "#fff", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("text", { x: sx - 8, y: sy + 18, "font-size": 11, fill: "#2563eb", "font-weight": "bold" }, "肩中心 S"));
+
+  // Annotate why circle edge drops faster at larger Δz
+  svg.appendChild(svgEl("text", { x: 405, y: 38, "font-size": 12, fill: "#1e293b", "font-weight": "bold" }, "円周上（半径 L2,0 固定）を上へ登るほど"));
+  svg.appendChild(svgEl("text", { x: 405, y: 56, "font-size": 11.5, fill: "#dc2626", "font-weight": "bold" }, "赤線（腕ロス ΔL2）の伸びが急加速する"));
+
+  document.getElementById("circleCallout").innerHTML =
+    `<b>図の見方：</b>腕の直線長 \\(\\textcolor{#2563eb}{L_{2,0} = 620.0\\,\\text{mm}}\\) は一定の円弧。ハンドル幅が広いほど点 \\(G\\) が円周の上側（\\(\\Delta w\\) 大）へ移動し、垂直点線から左へ削られる<span class="hi-red">赤線（腕ロス \\(\\Delta L_2\\)）</span>が急激に長くなる。`;
+  if (window.renderKatexIn) window.renderKatexIn(document.getElementById("circleCallout"));
+}
+
+function renderParabolaDiagram(res) {
+  const svg = document.getElementById("svgParabola");
+  svg.innerHTML = "";
+  const padL = 56, padR = 24, padT = 28, padB = 46;
+  const W = 640, H = 380;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  const xMax = 300, yMax = 80;
+  const mapX = (dz) => padL + (dz / xMax) * pW;
+  const mapY = (loss) => H - padB - (loss / yMax) * pH;
+
+  // Grid
+  for (let gx = 0; gx <= xMax; gx += 50) {
+    const x = mapX(gx);
+    svg.appendChild(svgEl("line", { x1: x, y1: padT, x2: x, y2: H - padB, stroke: "#e2e8f0", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - padB + 16, "font-size": 10.5, fill: "#64748b", "text-anchor": "middle" }, gx));
+  }
+  for (let gy = 0; gy <= yMax; gy += 20) {
+    const y = mapY(gy);
+    svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: "#e2e8f0", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x: padL - 8, y: y + 4, "font-size": 10.5, fill: "#64748b", "text-anchor": "end" }, gy));
+  }
+  svg.appendChild(svgEl("line", { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: "#64748b", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("line", { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: "#64748b", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("text", { x: padL + pW / 2, y: H - 10, "font-size": 11.5, fill: "#334155", "text-anchor": "middle", "font-weight": "bold" }, "片腕あたりの横オフセット Δw = (l_grip − 390) / 2 [mm]"));
+  svg.appendChild(svgEl("text", { x: 16, y: padT + pH / 2, "font-size": 11.5, fill: "#334155", "text-anchor": "middle", "font-weight": "bold", transform: `rotate(-90 16 ${padT + pH / 2})` }, "腕ロス ΔL2 [mm]"));
+
+  // Exact curve and quadratic approximation curve
+  let dExact = "", dQuad = "";
+  for (let dz = 0; dz <= xMax; dz += 5) {
+    const lEx = L2_0 - Math.sqrt(L2_0*L2_0 - dz*dz);
+    const lQd = (dz * dz) / (2 * L2_0);
+    dExact += `${dz === 0 ? "M" : "L"} ${mapX(dz).toFixed(1)} ${mapY(lEx).toFixed(1)} `;
+    dQuad += `${dz === 0 ? "M" : "L"} ${mapX(dz).toFixed(1)} ${mapY(lQd).toFixed(1)} `;
+  }
+  svg.appendChild(svgEl("path", { d: dQuad, fill: "none", stroke: "#94a3b8", "stroke-width": 2, "stroke-dasharray": "5,4" }));
+  svg.appendChild(svgEl("path", { d: dExact, fill: "none", stroke: "#2563eb", "stroke-width": 2.6 }));
+
+  svg.appendChild(svgEl("text", { x: mapX(215), y: mapY(67), "font-size": 11, fill: "#2563eb", "font-weight": "bold" }, "厳密ロス L2,0 − √(L2,0² − Δw²)"));
+  svg.appendChild(svgEl("text", { x: mapX(215), y: mapY(58), "font-size": 10.5, fill: "#64748b" }, "2次近似 Δw² / (2 L2,0)"));
+
+  const drawStepTriangle = (rObj, label, col, labelSide) => {
+    const x1 = mapX(rObj.dz175), y1 = mapY(rObj.loss175);
+    const x2 = mapX(rObj.dzEq),  y2 = mapY(rObj.lossEq);
+    // Right step triangle showing δ(Δz) horizontal and δ(ΔL2) vertical
+    svg.appendChild(svgEl("polygon", {
+      points: `${x1},${y1} ${x2},${y1} ${x2},${y2}`,
+      fill: col, opacity: 0.16, stroke: col, "stroke-width": 1.6
+    }));
+    svg.appendChild(svgEl("line", { x1, y1, x2, y2: y1, stroke: "#7c3aed", "stroke-width": 2.4 }));
+    svg.appendChild(svgEl("line", { x1: x2, y1, x2, y2, stroke: col, "stroke-width": 3 }));
+    svg.appendChild(svgEl("circle", { cx: x1, cy: y1, r: 4.5, fill: "#0d9488", stroke: "#fff", "stroke-width": 1.3 }));
+    svg.appendChild(svgEl("circle", { cx: x2, cy: y2, r: 5, fill: col, stroke: "#fff", "stroke-width": 1.3 }));
+
+    const txtX = labelSide === "left" ? Math.max(padL + 6, x1 - 6) : Math.min(W - padR - 6, x2 + 6);
+    const anchor = labelSide === "left" ? (txtX <= padL + 10 ? "start" : "end") : (txtX >= W - padR - 10 ? "end" : "start");
+    svg.appendChild(svgEl("text", { x: (x1 + x2)/2, y: y1 + 14, "font-size": 10.5, fill: "#7c3aed", "text-anchor": "middle", "font-weight": "bold" }, `δ(Δw)=${fmtS(rObj.dDz, 1)}`));
+    svg.appendChild(svgEl("text", { x: txtX, y: (y1 + y2)/2 + 3, "font-size": 11, fill: col, "text-anchor": anchor, "font-weight": "bold" },
+      `${label}: ${fmtS(rObj.exactDLoss, 2)} mm`));
+  };
+
+  if (document.getElementById("chkCmpBikes").checked && state.model !== "CBR1000RR-R") {
+    const cbr = analyzeBike(685, 680, 27, state.tCm);
+    drawStepTriangle(cbr, "CBR1000RR-R", "#64748b", "left");
+  }
+  drawStepTriangle(res, state.model, "#dc2626", res.dzEq > 210 ? "left" : "right");
+}
+
+function renderScatter107() {
+  const svg = document.getElementById("svg107");
+  svg.innerHTML = "";
+  const W = 1160, H = 400;
+  const padL = 62, padR = 26, padT = 26, padB = 46;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  const xMin = 510, xMax = 860;
+
+  const pts = BIKES.map(b => {
+    const r = analyzeBike(b.l, b.a, b.b, state.tCm);
+    return { ...b, r, valY: r.dWidth };
+  });
+  const rawYMax = Math.max(0, ...pts.map(p => p.valY));
+  const rawYMin = Math.min(0, ...pts.map(p => p.valY));
+  const padY = 0.25;
+  const yMax = rawYMax > 0 ? Math.ceil(rawYMax * 4) / 4 + padY : 0.3;
+  const yMin = rawYMin < 0 ? Math.floor(rawYMin * 4) / 4 - padY : 0;
+
+  const mapX = (lg) => padL + ((lg - xMin) / (xMax - xMin)) * pW;
+  const mapY = (y) => H - padB - ((y - yMin) / (yMax - yMin)) * pH;
+
+  for (let gx = 550; gx <= 850; gx += 50) {
+    const x = mapX(gx);
+    svg.appendChild(svgEl("line", { x1: x, y1: padT, x2: x, y2: H - padB, stroke: "#e2e8f0", "stroke-width": 1 }));
+    svg.appendChild(svgEl("text", { x, y: H - padB + 16, "font-size": 11, fill: "#64748b", "text-anchor": "middle" }, gx));
+  }
+  const ySpan = yMax - yMin;
+  const yStep = ySpan > 2 ? 0.5 : 0.25;
+  const yGridStart = Math.ceil(yMin / yStep) * yStep;
+  for (let gy = yGridStart; gy <= yMax + 1e-9; gy += yStep) {
+    const y = mapY(gy);
+    const isZero = Math.abs(gy) < 1e-9;
+    svg.appendChild(svgEl("line", { x1: padL, y1: y, x2: W - padR, y2: y, stroke: isZero ? "#94a3b8" : "#e2e8f0", "stroke-width": isZero ? 1.3 : 1 }));
+    svg.appendChild(svgEl("text", { x: padL - 8, y: y + 4, "font-size": 11, fill: "#64748b", "text-anchor": "end" }, gy.toFixed(1)));
+  }
+  svg.appendChild(svgEl("line", { x1: padL, y1: H - padB, x2: W - padR, y2: H - padB, stroke: "#64748b", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("line", { x1: padL, y1: padT, x2: padL, y2: H - padB, stroke: "#64748b", "stroke-width": 1.5 }));
+  svg.appendChild(svgEl("text", { x: padL + pW/2, y: H - 10, "font-size": 12, fill: "#334155", "text-anchor": "middle", "font-weight": "bold" }, "グリップ中心間実効幅 l_grip = l − 140 [mm]"));
+  svg.appendChild(svgEl("text", { x: 18, y: padT + pH/2, "font-size": 12, fill: "#334155", "text-anchor": "middle", "font-weight": "bold", transform: `rotate(-90 18 ${padT + pH/2})` },
+    `幅由来の体幹角増分 Δθ_width [°] (身長 ${state.tCm}cm)`));
+
+  // Quadratic theoretical approximation curve: s_med * ((dz1^2 - dz0^2) / (2 * L2_0))
+  const k = (state.tCm * 10) / 1750.0;
+  if (Math.abs(k - 1.0) > 1e-4) {
+    const sensVals = pts.filter(p => Math.abs(p.r.exactDLoss) > 1e-6).map(p => p.r.sens).sort((a, b) => a - b);
+    const sMed = sensVals.length ? sensVals[Math.floor(sensVals.length / 2)] : 0;
+    let dQuad = "";
+    for (let lg = xMin; lg <= xMax; lg += 5) {
+      const dz0 = Math.max(0, (lg - WSH_0) / 2);
+      const dz1 = Math.max(0, (lg / k - WSH_0) / 2);
+      const val = sMed * ((dz1 * dz1 - dz0 * dz0) / (2 * L2_0));
+      if (val >= yMin && val <= yMax) {
+        dQuad += `${dQuad === "" ? "M" : "L"} ${mapX(lg).toFixed(1)} ${mapY(val).toFixed(1)} `;
+      }
+    }
+    if (dQuad) {
+      svg.appendChild(svgEl("path", { d: dQuad, fill: "none", stroke: "#0f172a", "stroke-width": 2, "stroke-dasharray": "6,4", opacity: 0.7 }));
+      svg.appendChild(svgEl("text", { x: mapX(755), y: mapY(yMax * 0.44), "font-size": 11, fill: "#0f172a", "font-weight": "bold" }, `2次式理論曲線（感度中央値 ${sMed.toFixed(3)} °/mm）`));
+    }
+  }
+
+  const tt = document.getElementById("tooltip");
+  for (const p of pts) {
+    const cx = mapX(p.r.lg);
+    const cy = mapY(p.valY);
+    const isSel = p.model === state.model;
+    const col = GENRE_COLORS[p.genre] || "#64748b";
+    const c = svgEl("circle", {
+      cx, cy,
+      r: isSel ? 7.5 : 4.6,
+      fill: col,
+      stroke: isSel ? "#0f172a" : "#fff",
+      "stroke-width": isSel ? 2.5 : 1.2,
+      opacity: isSel ? 1 : 0.85,
+      style: "cursor:pointer"
+    });
+    c.addEventListener("mouseenter", (e) => {
+      tt.innerHTML = `<b>${p.model}</b> (${p.genre})<br>l=${p.l}mm (l<sub>grip</sub>=${p.r.lg}mm)<br>δ(Δw)=${fmtS(p.r.dDz, 1)}mm<br>腕ロス増分 δ(ΔL<sub>2</sub>)=${fmtS(p.r.exactDLoss, 2)}mm<br>幅由来 Δθ<sub>width</sub>=${fmtS(p.r.dWidth, 2)}° (総${fmtS(p.r.dTotal, 2)}°)`;
+      tt.style.display = "block";
+      tt.style.left = (e.clientX + 12) + "px";
+      tt.style.top = (e.clientY - 12) + "px";
+    });
+    c.addEventListener("mousemove", (e) => {
+      tt.style.left = (e.clientX + 12) + "px";
+      tt.style.top = (e.clientY - 12) + "px";
+    });
+    c.addEventListener("mouseleave", () => { tt.style.display = "none"; });
+    c.addEventListener("click", () => selectBike(p.model));
+    svg.appendChild(c);
+
+    if (isSel || ["CBR1000RR-R", "CB400SF", "BOLT", "V-Strom 800", "Africa Twin"].includes(p.model)) {
+      const yOff = p.model === "Africa Twin" ? -12 : (p.model === "V-Strom 800" || p.model === "CBR1000RR-R" || p.model === "CB400SF" || p.model === "BOLT" ? 14 : -6);
+      svg.appendChild(svgEl("text", {
+        x: cx + (p.r.lg > 790 ? -8 : 8),
+        y: cy + yOff,
+        "font-size": isSel ? 11.5 : 10,
+        "font-weight": isSel ? "bold" : "normal",
+        fill: isSel ? "#0f172a" : "#334155",
+        "text-anchor": p.r.lg > 790 ? "end" : "start"
+      }, p.model));
+    }
+  }
+}
+
+function renderAll() {
+  const effL = state.l + state.cutMm;
+  const res = analyzeBike(effL, state.a, state.b, state.tCm);
+  const origRes = state.cutMm !== 0 ? analyzeBike(state.l, state.a, state.b, state.tCm) : res;
+
+  document.getElementById("lbl_t").textContent = `${state.tCm} cm`;
+  document.getElementById("hint_k").innerHTML = `基準175cmに対する比 \\(k = ${res.k.toFixed(4)}\\)（\\(1/k = ${res.invK.toFixed(4)} = ${res.invK >= 1 ? "+" : ""}${((res.invK - 1)*100).toFixed(1)}\\%\\)）`;
+  document.getElementById("lbl_l").textContent = `${state.l} mm`;
+  document.getElementById("hint_lg").innerHTML = `握り中心間実効幅 \\(l_{\\text{grip}} = ${state.l} - 140 = ${state.l - 140}\\,\\text{mm}\\)` + (state.cutMm !== 0 ? ` → カット後 ${effL - 140} mm` : "");
+  document.getElementById("lbl_cut").textContent = `${state.cutMm === 0 ? "±0" : state.cutMm} mm`;
+  document.getElementById("hint_cut").innerHTML = state.cutMm === 0
+    ? "例：−40 mm（片側20mm詰め）で幅由来ペナルティを圧縮"
+    : `総前傾 \\(\\theta\\)(${state.tCm}cm): ${origRes.thEq.toFixed(2)}° → ${res.thEq.toFixed(2)}° (改善 ${(res.thEq - origRes.thEq).toFixed(2)}°)`;
+
+  const dzPct = res.dz175 > 0 ? ((res.dzEq / res.dz175 - 1) * 100) : 0;
+  document.getElementById("kpiGrid").innerHTML = `
+    <div class="kpi">
+      <div class="k">実効幅 \\(l_{\\text{grip}}\\) → \\(1/k\\) 倍換算</div>
+      <div class="v hi-blue">${res.lg.toFixed(0)} → ${res.lgEq.toFixed(1)} mm</div>
+      <div class="sub">増分 ${fmtS(res.lgEq - res.lg, 1)} mm（${fmtS((res.invK - 1)*100, 1)}%）</div>
+    </div>
+    <div class="kpi">
+      <div class="k">肩引き算後の横オフセット \\(\\Delta w\\)</div>
+      <div class="v hi-purple">${res.dz175.toFixed(1)} → ${res.dzEq.toFixed(1)} mm</div>
+      <div class="sub">増加率 <b class="hi-purple">${fmtS(dzPct, 1)}%</b>（${fmtS((res.invK - 1)*100, 1)}%との差）</div>
+    </div>
+    <div class="kpi">
+      <div class="k">腕ロス増分 \\(\\delta(\\Delta L_2)\\)</div>
+      <div class="v hi-red">${res.loss175.toFixed(2)} → ${res.lossEq.toFixed(2)} mm</div>
+      <div class="sub">増分 <b>${fmtS(res.exactDLoss, 2)} mm</b>（倍率 ${(res.lossEq / Math.max(1e-6, res.loss175)).toFixed(2)}倍）</div>
+    </div>
+    <div class="kpi">
+      <div class="k">幅による前傾増分 \\(\\Delta\\theta_{\\text{width}}\\)</div>
+      <div class="v hi-amber">${fmtS(res.dWidth, 2)}°</div>
+      <div class="sub">総増分 ${fmtS(res.dTotal, 2)}°（幅の寄与 ${(Math.abs(res.dTotal) > 1e-4 ? res.dWidth / res.dTotal * 100 : 0).toFixed(1)}%）</div>
+    </div>
+  `;
+
+  document.getElementById("step1Stat").innerHTML =
+    `\\(\\Delta w\\) は ${res.dz175.toFixed(1)} → ${res.dzEq.toFixed(1)} mm（${fmtS(dzPct, 1)}% 変化）となる`;
+  const x175 = (res.dz175 / L2_0) ** 2;
+  const xEq = (res.dzEq / L2_0) ** 2;
+  const errPctEq = res.lossEq > 1e-6 ? Math.abs((res.lossEq - res.approxLossEq) / res.lossEq * 100) : 0;
+  document.getElementById("step2ApproxCheck").innerHTML =
+    `<b>現在の精度確認：</b>\\(u = (\\Delta w / L_{2,0})^2 = \\mathbf{${x175.toFixed(3)} \\to ${xEq.toFixed(3)}} \\ll 1\\)<br>` +
+    `厳密値 = <span class="hi-blue">${res.loss175.toFixed(2)} → ${res.lossEq.toFixed(2)} mm</span> ／ 2次近似 = <span class="hi-red">${res.approxLoss175.toFixed(2)} → ${res.approxLossEq.toFixed(2)} mm</span>（換算時誤差 ${errPctEq.toFixed(1)}%）`;
+  document.getElementById("step3LiveBox").innerHTML =
+    `・① 坂の傾き \\(\\Delta w / L_{2,0}\\)（中点平均）＝ <b>${((res.dz175 + res.dzEq) / (2 * L2_0)).toFixed(3)}</b><br>` +
+    `・② 踏み幅 \\(\\delta(\\Delta w)\\) ＝ <b>${fmtS(res.dDz, 2)} mm</b><br>` +
+    `・① × ②（変分近似）＝ <b>${fmtS(res.approxDLossMid, 2)} mm</b>（厳密腕ロス増分：<b>${fmtS(res.exactDLoss, 2)} mm</b>）<br>` +
+    `・腕長1mmあたりの体幹角感度（<b>${res.sens.toFixed(3)} °/mm</b>）× 増分 ＝ <span class="hi-red">幅由来 \\(\\Delta\\theta = ${fmtS(res.dWidth, 2)}^\\circ\\)</span>`;
+
+  renderCircleDiagram(res);
+  renderParabolaDiagram(res);
+  renderScatter107();
+  if (window.renderKatexIn) {
+    ["hint_k", "hint_lg", "hint_cut", "kpiGrid", "step1Stat", "step2ApproxCheck", "step3LiveBox"].forEach(id => {
+      window.renderKatexIn(document.getElementById(id));
+    });
+  }
+}
+
+populateSelect();
+document.getElementById("bikeSelect").addEventListener("change", (e) => selectBike(e.target.value));
+document.querySelectorAll("button.preset").forEach(btn => {
+  btn.addEventListener("click", () => selectBike(btn.dataset.model));
+});
+document.getElementById("rng_t").addEventListener("input", (e) => {
+  state.tCm = Number(e.target.value);
+  renderAll();
+});
+document.getElementById("rng_l").addEventListener("input", (e) => {
+  state.l = Number(e.target.value);
+  renderAll();
+});
+document.getElementById("rng_cut").addEventListener("input", (e) => {
+  state.cutMm = Number(e.target.value);
+  renderAll();
+});
+document.getElementById("chkCmpBikes").addEventListener("change", renderAll);
+
+selectBike("V-Strom 800");
+</script>
+</body>
+</html>

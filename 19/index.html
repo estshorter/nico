@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>バイクの「前傾率」、本当に姿勢を表せてる？ ～同じ数字でも別姿勢の謎～（全113車種・3D 2リンクモデル補足）</title>
+  <meta name="description" content="バイクの「前傾率」を 3D 2リンクモデルで分解した検証動画（第19回）の補足ページ。全113車種データ表、3D 2リンクモデル図解、ハンドル幅2乗則、数式導出解説、モデル仕様と諸元検算を収録しています。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --red: #dc2626;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.2rem, 2.7vw, 1.72rem);
+      line-height: 1.35;
+    }
+
+    header.hero p.lead {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    nav.toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    nav.toc h2 {
+      margin: 0 0 10px;
+      font-size: 1rem;
+      color: var(--text);
+      border: none;
+      padding: 0;
+    }
+
+    nav.toc ol {
+      margin: 0;
+      padding-left: 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 4px 18px;
+    }
+
+    nav.toc a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    nav.toc a:hover { text-decoration: underline; }
+
+    section.card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin-top: 0;
+      font-size: 1.28rem;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--border);
+      color: #0f172a;
+    }
+
+    h3 {
+      margin-top: 24px;
+      margin-bottom: 10px;
+      font-size: 1.08rem;
+      color: #1e3a8a;
+    }
+
+    p { margin: 0 0 14px; }
+
+    ul, ol {
+      margin: 0 0 16px;
+      padding-left: 22px;
+    }
+
+    li { margin-bottom: 6px; }
+
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    a.tool-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      background: #ffffff;
+      color: inherit;
+      text-decoration: none;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    a.tool-card:hover {
+      transform: translateY(-1px);
+      border-color: var(--accent);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.10);
+    }
+
+    a.tool-card.primary {
+      background: linear-gradient(135deg, #eff6ff 0%, #ffffff 100%);
+      border-color: #bfdbfe;
+      border-left-color: #1d4ed8;
+      grid-column: 1 / -1;
+    }
+
+    .tool-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .tool-title {
+      font-weight: 800;
+      font-size: 1.03rem;
+      color: #0f172a;
+    }
+
+    .tool-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .callout {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 14px 16px;
+      border-radius: 0 8px 8px 0;
+      margin: 16px 0;
+      font-size: 0.95rem;
+    }
+
+    .callout.warn {
+      background: var(--warn-soft);
+      border-left-color: var(--warn);
+    }
+
+    .callout strong.title {
+      display: block;
+      margin-bottom: 4px;
+      color: #0f172a;
+    }
+
+    figure {
+      margin: 18px 0;
+      padding: 12px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    figure img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      cursor: zoom-in;
+      background: #ffffff;
+      display: block;
+      margin: 0 auto;
+    }
+
+    figcaption {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin: 14px 0 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      min-width: 560px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+
+    td.num, th.num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    details {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin: 16px 0;
+    }
+
+    details[open] { padding-bottom: 16px; }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+      color: #1e3a8a;
+      font-size: 0.95rem;
+      user-select: none;
+    }
+
+    summary:hover { opacity: 0.85; }
+
+    code {
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.88em;
+    }
+
+    .formula {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 1.02rem;
+      overflow-x: auto;
+      margin: 12px 0;
+      text-align: center;
+    }
+
+    .formula .katex-display { margin: 0.2em 0; }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+    }
+
+    .top-nav a,
+    .ep-pager a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-nav a:hover,
+    .ep-pager a:hover { text-decoration: underline; }
+
+    .ep-pager {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 0.92rem;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 32px;
+    }
+
+    .lightbox {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      section.card { padding: 18px 14px; }
+      header.hero { padding: 22px 16px; }
+    }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+  <script>
+    window.renderKatexIn = function(root) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(root || document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "svg", "option"],
+          throwOnError: false
+        });
+      }
+    };
+    document.addEventListener("DOMContentLoaded", function() { window.renderKatexIn(document.body); });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="パンくず・前後ナビ">
+      <a href="../">← シリーズ一覧へ</a>
+      <span><a href="../18/">← 第18回へ</a> ｜ <span style="color:var(--muted);">第19回（最新） →</span></span>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">第19回・番外編データ解析 補足ページ</div>
+      <h1>バイクの「前傾率」、本当に姿勢を表せてる？ ～同じ数字でも別姿勢の謎～</h1>
+      <p class="lead">動画本編の全107車種データ（2024年時点）に2025年以降の追加6車種を加えた全113車種データ表、3D 2リンクモデルの仕様、ハンドル幅2乗則や数式の導出解説をまとめています。</p>
+    </header>
+
+    <nav class="toc" aria-label="目次">
+      <h2>目次</h2>
+      <ol>
+        <li><a href="#tools">全車種データ＆インタラクティブ図解ツール</a></li>
+        <li><a href="#model">モデル定義・計算式・未考慮要因</a></li>
+        <li><a href="#notes">対象データの内訳・メーカー諸元補正</a></li>
+      </ol>
+    </nav>
+
+    <div class="callout" style="margin-bottom: 22px;">
+      <strong class="title">動画本編の要旨（第1〜3幕）</strong>
+      <ul style="margin: 6px 0 0;">
+        <li><strong>第1幕（前傾率の正体）</strong>：1次元の前傾率％は肩からグリップまでの直線距離だけで測るため、「腰の前傾」と「腕の角度」の違いが潰れ、BOLT と Ninja 400 のように別姿勢でも同じ値になる構造を全107車種で分解しました。</li>
+        <li><strong>第2幕（設計の分岐）</strong>：同じリッター SS でもハンドルの距離と高さの配分で腕角が大きく分かれ、見た目がレトロな XSR900GP は 600cc クラスの SS と並ぶ前傾姿勢になることを示しました。</li>
+        <li><strong>第3幕（小柄化の2乗則）</strong>：身長 175cm から 160cm へ体格を縮めると、前後や高さよりハンドル幅による横開きロスが 2 乗の割合で大きく増えるため、BOLT や大型 ADV など幅広車ほど負担が急増する仕組みを解説しました。</li>
+      </ul>
+    </div>
+
+    <section class="card" id="tools">
+      <h2>1. 全車種データとインタラクティブ図解</h2>
+      <p>動画内で紹介した各車種や気になる車種の数値を、自分の身長や条件で動かして確認できるインタラクティブページを収録しています。</p>
+
+      <div class="tool-grid">
+        <a class="tool-card primary" href="motorcycle_table.html">
+          <span class="tool-tag">メインデータ表（全113車種）</span>
+          <span class="tool-title">全車種 比較表＆2面散布図 ↗</span>
+          <span class="tool-desc">動画本編の2024年時点107車種に、2025年以降の追加6車種（CB1000F / CBR400R FOUR / GSX-8T / GSX-8TT / W230 / Tenere 700 (2025)）を加えた一覧です。185〜150cmの身長・肘角 β の切替、0.03t版／0.23t版比較、検索・列並べ替えのほか、車種名をクリックすると3D姿勢図解が開きます。</span>
+        </a>
+
+        <a class="tool-card" href="angle_diagram.html">
+          <span class="tool-tag">姿勢シミュレーター</span>
+          <span class="tool-title">3D 2リンクモデル図解 ↗</span>
+          <span class="tool-desc">ハンドル座標・肘の曲げ角・股関節の浮き高さ・体格をスライダーで動かし、側面図と上面図で姿勢角の変化を確認できます。</span>
+        </a>
+
+        <a class="tool-card" href="model_derivation.html">
+          <span class="tool-tag">数式リファレンス</span>
+          <span class="tool-title">モデルの計算式・導出解説 ↗</span>
+          <span class="tool-desc">前傾率％式（w(t)）と 3D 2リンクモデル式（θ・α）が各座標と三角形の公式から導かれる手順を図解付きで解説します。</span>
+        </a>
+
+        <a class="tool-card" href="width_nonlinearity_guide.html">
+          <span class="tool-tag">第3幕の数理背景</span>
+          <span class="tool-title">ハンドル幅の2乗非線形解説 ↗</span>
+          <span class="tool-desc">160cmへ体格を縮めたとき、なぜ BOLT や V-Strom 800 など幅広ハンドルの車種ほど腕の余裕が2乗で減るのかを、近似式と全113車種プロットで解説します。</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card" id="model">
+      <h2>2. モデル定義・計算式・未考慮要因</h2>
+
+      <h3>2-1. 元動画（前傾率％データ）の計算式（0.03t式）と肩幅補正版（0.23t式）</h3>
+      <p>前提となった先行動画・基準図面データ（出典：<a href="https://www.youtube.com/@pentaro" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@pentaro</a>）のパーセント値は、上体を垂直に固定したまま「直立時の基準腕長に対して、肩からグリップまでの3D直線距離が何％超過しているか」を測る指標です。身長を \(t\)（mm）、ハンドル全幅を \(l\)、シート着座点からの前方距離を \(a\)、シート座面基準の高さを \(b\)（上方が \(+\)）とおくと、次の式で表せます。</p>
+      <div class="formula">\[ w(t) = \frac{\sqrt{\left(\dfrac{l - (200 + 0.03t)}{2}\right)^2 + a^2 + (0.3t - b)^2} - 0.3t}{0.3t} \times 100 \quad [\%] \]</div>
+      <p>式中の \(0.03t\) は肩幅にあたる項ですが、175cm 時で 52.5 mm にしかならず、成人の実肩幅より約1桁小さく設定されています。ハンドル全幅 \(l\) から引く値が小さいため、幅広のハンドルほど横方向の距離が過大に積算されます。実肩幅相当の \(0.23t\)（175cm 時 402.5 mm、括弧内全体では 602.5 mm）へ補正すると、ワイドバー車では 175cm 時で最大 −17.1 pt 低下します（150cm 時では最大 −18.7 pt）。</p>
+      <p><a href="model_derivation.html#part1" style="font-weight:700;color:var(--accent);text-decoration:none;">→ 3軸の座標定義から前傾率％式が導かれる手順を読む（導出ページ） ↗</a></p>
+
+      <h3>2-2. 本解析の 3D 2リンクモデル（\(\beta = 35^\circ\)・\(h_{\text{hip}} = 80\,\text{mm}\) 基準）</h3>
+      <p>本解析の 3D 2リンクモデル（動画本編では「3D骨格モデル」として紹介）では、日本人の成人人体寸法統計（AIST / JIS Z 8500）および生体力学の標準体節比（Drillis &amp; Contini, 1966）に基づき、身長 \(t\) に比例する人体リンク長を定義しました。車種ごとの車体寸法を切り分けて比較するため、静的作業姿勢基準（ISO 11226 の車両操舵推奨域における中央値）の肘曲げ \(\beta = 35^\circ\)（内角 145°）を共通条件とし、体幹前傾角 \(\theta\) と3D肩関節屈曲角 \(\alpha\) を算出しています。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>記号</th>
+              <th>パラメータ</th>
+              <th>身長 \(t\) (mm) に対する比率</th>
+              <th class="num">175cm (\(t=1750\))</th>
+              <th class="num">160cm (\(t=1600\))</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>\(L_{1,\text{seat}}\)</td><td>シート座面〜肩峰高</td><td>\(0.3343t\)</td><td class="num">585.0 mm</td><td class="num">534.9 mm</td></tr>
+            <tr><td>\(h_{\text{hip}}\)</td><td>股関節中心（H点）浮き高さ</td><td>\(0.0457t\)</td><td class="num">80.0 mm</td><td class="num">73.1 mm</td></tr>
+            <tr><td>\(L_1'\)</td><td>有効体幹リンク長（H点〜肩）</td><td>\(0.2886t\)</td><td class="num">505.0 mm</td><td class="num">461.8 mm</td></tr>
+            <tr><td>\(L_u\)</td><td>上腕長（肩〜肘）</td><td>\(0.1800t\)</td><td class="num">315.0 mm</td><td class="num">288.0 mm</td></tr>
+            <tr><td>\(L_f\)</td><td>前腕＋手中心長（肘〜グリップ）</td><td>\(0.1914t\)</td><td class="num">335.0 mm</td><td class="num">306.2 mm</td></tr>
+            <tr><td>\(L_2(35^\circ)\)</td><td>有効腕リンク長（肘 35° 時）</td><td>\(0.3543t\)</td><td class="num">619.95 mm</td><td class="num">566.8 mm</td></tr>
+            <tr><td>\(W_s\)</td><td>解剖学基準幅（肩幅＋握り内側戻り）</td><td>\(0.2229t + 140.0\)</td><td class="num">530.0 mm</td><td class="num">496.6 mm</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="font-size:0.88rem;color:var(--muted);margin-top:-8px;">
+        ※ <strong>\(h_{\text{hip}}\)</strong> はシート座面から実際の骨盤・大転子（股関節の回転中心）までの高さです。また基準横幅の差について、2-1 の 0.23t版は元式のバーエンド余裕 200 mm を踏襲した簡易幅（\(W_{\text{1D}} = 200 + 0.23t = 602.5\,\text{mm}\)＠175cm）であるのに対し、3D 2リンクモデルでは解剖学的な肩関節中心間幅 390 mm（\(0.2229t\)）に左右グリップ握り中心の内側戻り計 140 mm（片側 70 mm）を足した \(W_s = 0.2229t + 140 = 530.0\,\text{mm}\) を採用しています。
+      </p>
+
+      <p><a href="model_derivation.html#part2" style="font-weight:700;color:var(--accent);text-decoration:none;">→ 余弦定理・正弦定理による 3D 2リンクモデル式（\(\theta・\alpha\)）のステップ別導出を読む（導出ページ） ↗</a></p>
+
+      <div class="callout warn">
+        <strong class="title">モデルの適用範囲と未考慮要因（実車との違い）</strong>
+        本モデルは<strong>シート着座基準点〜ハンドルグリップ間の上半身幾何学</strong>のみを対象としています。実車乗車時には以下も姿勢と負担に影響するため、最終的な乗りやすさは実車での確認が欠かせません。<br />
+        ① <strong>ステップ位置（バックステップ / フォワードステップ）</strong>による下半身支持と骨盤角度（特にクルーザーは腰を後ろから支えるシート形状のため、計算上 \(\theta\) の増分として出る負担が、実車では肩甲骨の前出しや肘の伸び切りとして現れやすい傾向があります）<br />
+        ② <strong>シート上の着座前後移動・タンク形状</strong>による実効前方距離 \(a\) の増減<br />
+        ③ <strong>ハンドルの絞り角・垂れ角・バー長・車種ごとの肘曲げ余裕</strong>
+      </div>
+    </section>
+
+    <section class="card" id="notes">
+      <h2>3. 対象データの内訳・メーカー諸元補正</h2>
+
+      <ul>
+        <li><strong>元データ・画像の出典</strong>：本解析は、<a href="https://www.youtube.com/@pentaro" target="_blank" rel="noopener noreferrer">https://www.youtube.com/@pentaro</a> 公開の前傾率％データおよび基準図面・座標整理（100車種超の先行計測）を出典として参照し、3D 2リンクモデルへ発展させたものです（全113車種データ表および各図解ページは、同出典データを基にメーカー公式全幅での確認と独自の3D姿勢計算・可視化を行ったものです）。</li>
+        <li><strong>全113車種の内訳（本編107車種＋追加6車種）</strong>：動画本編は 2024年時点データの 107車種（国内上位 30・外車 8身長公表％値からの逆算 20・参考 9・諸元図面追加 48）で集計しました。Webデータ表では 2025年以降の追加 6車種（CB1000F・CBR400R FOUR・GSX-8T・GSX-8TT・W230・Tenere 700 (2025)）を加えて全113車種としています（追加後も本編内の順位結論は変わりません）。</li>
+        <li><strong>メーカー公式全幅への基準揃え・調整箇所</strong>：
+          <ul>
+            <li><strong>BMW M1000RR / S1000RR</strong>：車体全幅（ウイングレット等）ではなく公式諸元のハンドルバー基準幅 740 mm を採用し、元データの 8身長％値（175cm: 60.7% / 160cm: 70.6%）と整合させています。</li>
+            <li><strong>XSR900GP</strong>：元動画スライドの Steering: 770／56.2% に対し、本解析では国内ヤマハ公式全幅 690 mm に揃えて算出しました（再計算値 53.3%）。</li>
+            <li><strong>YZF-R15</strong>：ヤマハ公式全幅 725 mm で計算すると元画像の表示値（48.5% / 57.0%）と一致し、座標（a=568.0, b=46.0）および数値とも既存の YZF-R125/15 と重なるため、二重登録を避けて統合しました。</li>
+            <li><strong>GSX-8T / GSX-8TT</strong>：元画像には姉妹車（GSX-8R / 8S）の数値 770 / 23.9%・31.9% が記されていますが、本解析ではスズキ公式全幅 775 mm に揃えて算出しています（座標 a=539, b=240 からの 0.03t 式計算値は 26.3% / 34.6%）。</li>
+            <li><strong>Tenere 700 (2025)</strong>：旧2020〜2024年型（公式全幅 905 mm、a=483, b=307）と区別し、2025年型はヤマハ公式全幅 935 mm（旧幅 905 mm 基準の元画像 12.5% に対し、公式 935 mm 計算値は 14.1%）として併載しました。</li>
+            <li><strong>GIXXER 150 / V-Strom 250（図面追加分）</strong>：図面・公式諸元に基づく 0.03t 式計算値と元画像の公表％値にわずかな差があるため（GIXXER 150：公表 15.5% vs 計算 16.1%、V-Strom 250：公表 10.8% vs 計算 8.5%）、比較データ表では「*」注記付きで元資料値を確認できます。</li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+
+    <nav class="ep-pager" aria-label="前後の回">
+      <div><a href="../18/">← 第18回へ</a></div>
+      <div><a href="../">一覧トップへ</a></div>
+      <div style="color:var(--muted);">第19回（最新） →</div>
+    </nav>
+
+    <footer>
+      ニコニコ動画 ソフトウェアトーク定量分析 第19回 補足ページ
+    </footer>
+  </div>
+</body>
+</html>

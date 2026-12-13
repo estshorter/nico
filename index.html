@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ニコニコ動画 定量分析 アーカイブ（第1回〜第18回）</title>
-  <meta name="description" content="ニコニコ動画のソフトウェアトーク関連定量分析シリーズ第1回〜第18回の結論・対象データ期間・図表アーカイブ一覧です。" />
+  <title>ニコニコ動画 定量分析 アーカイブ（第1回〜第19回）</title>
+  <meta name="description" content="ニコニコ動画のソフトウェアトーク関連定量分析シリーズおよび番外編（第1回〜第19回）の結論・対象データ期間・図表アーカイブ一覧です。" />
   <style>
     :root {
       --bg: #f8fafc;
@@ -238,7 +238,7 @@
 <body>
   <div class="container">
     <header class="hero">
-      <h1>ニコニコ動画 定量分析 アーカイブ（第1回〜第18回）</h1>
+      <h1>ニコニコ動画 定量分析 アーカイブ（第1回〜第19回）</h1>
       <p>スナップショット検索API v2を用いたソフトウェアトーク関連動画の分析シリーズについて、各回の結論・対象データ期間・使用図表をまとめています。</p>
     </header>
 
@@ -248,17 +248,30 @@
 
     <div class="controls">
       <div class="filter-group" role="group" aria-label="テーマ絞り込み">
-        <button class="ctrl-btn active" type="button" data-filter="all">すべて (18)</button>
+        <button class="ctrl-btn active" type="button" data-filter="all">すべて (19)</button>
         <button class="ctrl-btn" type="button" data-filter="overall">全体・生態系</button>
         <button class="ctrl-btn" type="button" data-filter="ranking">ランキング・キャラ</button>
         <button class="ctrl-btn" type="button" data-filter="genre">ジャンル別比較</button>
         <button class="ctrl-btn" type="button" data-filter="character">キャラクター分析</button>
         <button class="ctrl-btn" type="button" data-filter="destination">目的地・投稿時刻</button>
+        <button class="ctrl-btn" type="button" data-filter="bike">バイク・番外編</button>
       </div>
       <button class="ctrl-btn" type="button" id="sort-toggle">第1回から並べる</button>
     </div>
 
     <main class="article-list" id="article-list">
+      <a class="article-card" href="19/" data-ep="19" data-cat="bike">
+        <div class="card-top">
+          <span class="meta">第19回・番外編データ解析</span>
+          <span class="cat-pill">バイク・番外編</span>
+        </div>
+        <h2>バイクの「前傾率」、本当に姿勢を表せてる？ ～同じ数字でも別姿勢の謎～</h2>
+        <p class="card-summary">1次元距離による「前傾率％」を3D骨格2軸（腰の前傾 θ × 腕の角度 α）へ分解し、同率でも別姿勢に潰れる構造、SS同士の設計分岐、160cm化で幅広車に負担が寄る幅²非線形効果を解明。</p>
+        <div class="card-specs">
+          <span><strong>対象データ：</strong>動画本編 2024年基準 107車種 ＋ Web追加 6車種（計113車種・7ジャンル）</span>
+          <span><strong>収録ツール：</strong>全車種比較表・3D 2リンクモデル図解・数式導出・幅²則</span>
+        </div>
+      </a>
       <a class="article-card" href="18/" data-ep="18" data-cat="destination">
         <div class="card-top">
           <span class="meta">第18回・投稿タイミング検証</span>
@@ -480,7 +493,7 @@
     </main>
 
     <details class="quick-table">
-      <summary>全18回の早見表（第1回〜第18回）を開く</summary>
+      <summary>全19回の早見表（第1回〜第19回）を開く</summary>
       <div class="table-wrap">
         <table>
           <thead>
@@ -492,6 +505,12 @@
             </tr>
           </thead>
           <tbody id="quick-table-body">
+          <tr data-ep="19">
+            <td class="num"><a href="19/">第19回</a></td>
+            <td><a href="19/">バイクの「前傾率」、本当に姿勢を表せてる？ ～同じ数字でも別姿勢の謎～</a></td>
+            <td>2024年基準107車種＋2025年以降追加6車種（計113車種）</td>
+            <td>1次元％は腰の傾きと腕の角度・幅を混ぜてしまうため、自分の身長基準で「腰の傾き」と「腕の負担」を分けて見ることが重要。</td>
+          </tr>
           <tr data-ep="18">
             <td class="num"><a href="18/">第18回</a></td>
             <td><a href="18/">全6ジャンル別の時間帯比較と「時刻固定・初投稿」の検証</a></td>
@@ -606,7 +625,7 @@
     </details>
 
     <footer>
-      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第1回〜第18回）
+      ニコニコ動画 ソフトウェアトーク定量分析 アーカイブ（第1回〜第19回）
     </footer>
   </div>
 
@@ -633,7 +652,7 @@
 
       sortBtn.addEventListener('click', () => {
         descending = !descending;
-        sortBtn.textContent = descending ? '第1回から並べる' : '最新（第18回）から並べる';
+        sortBtn.textContent = descending ? '第1回から並べる' : '最新（第19回）から並べる';
         const cmp = (a, b) => {
           const ea = Number(a.dataset.ep);
           const eb = Number(b.dataset.ep);

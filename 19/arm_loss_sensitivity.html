@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>なぜハンドルが近い車種ほど、同じ 1 mm の腕ロスで体幹が大きく傾くのか</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --border: #dce3ec;
+      --text: #1e293b;
+      --muted: #475569;
+      --blue: #2563eb;
+      --accent-soft: #eff6ff;
+      --teal: #0d9488;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --radius: 12px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 20px 16px 64px;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+      font-size: 15.5px;
+    }
+
+    .container { max-width: 1080px; margin: 0 auto; }
+
+    .top-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .top-nav a, a.inline-link {
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .top-nav a:hover, a.inline-link:hover { text-decoration: underline; }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(1.2rem, 2.7vw, 1.68rem);
+      line-height: 1.35;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: #cbd5e1;
+      font-size: 0.93rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.14rem;
+      padding-left: 10px;
+      border-left: 4px solid var(--blue);
+      color: #0f172a;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .math-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 10px 0 14px;
+      overflow-x: auto;
+    }
+
+    .math-box.highlight {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+    }
+
+    .math-box .katex-display { margin: 0.3em 0; }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+      min-width: 560px;
+    }
+
+    th, td {
+      padding: 8px 11px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { background: #f1f5f9; font-weight: bold; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tr.emph { background: #fef2f2; font-weight: bold; }
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+  <script>
+    window.renderKatexIn = function(root) {
+      if (typeof renderMathInElement === "function") {
+        renderMathInElement(root || document.body, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "\\[", right: "\\]", display: true },
+            { left: "\\(", right: "\\)", display: false }
+          ],
+          ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "svg", "option"],
+          throwOnError: false
+        });
+      }
+    };
+    document.addEventListener("DOMContentLoaded", function() { window.renderKatexIn(document.body); });
+  </script>
+</head>
+<body>
+  <div class="container">
+    <nav class="top-nav" aria-label="ページナビ">
+      <a href="width_nonlinearity_guide.html">← 幅の2乗非線形解説へ戻る</a>
+      <a href="model_derivation.html">数式導出ページ ↗</a>
+      <a href="angle_diagram.html">3D 2リンクモデル図解 ↗</a>
+      <a href="index.html">補足トップページ ↗</a>
+    </nav>
+
+    <header class="hero">
+      <div class="badge">補足解説：三角形の角度感度</div>
+      <h1>なぜハンドルが近い車種ほど、同じ \(1\,\text{mm}\) の腕ロスで体幹が大きく傾くのか</h1>
+      <p>SEROW 250 や X-ADV のようにグリップまでの距離 \(r\) が短い車種ほど、同じ幅由来の腕短縮でも体幹前傾増分 \(\Delta\theta_{\text{width}}\) が大きく増える理由を、余弦定理の微分と主要7車種の数値比較で確認します。</p>
+    </header>
+
+    <!-- Calculus Derivation & Table -->
+    <section class="card">
+      <h2>1. 数式で確認する：余弦定理の微分で分母に \(r\) が現れる仕組み</h2>
+      <p>側面（\(YZ\) 平面）内の三角形 \(HSG\) における余弦定理は次の通りです（記号の定義は <a class="inline-link" href="model_derivation.html#part2">数式導出ページ ↗</a> と共通です）。</p>
+      <div class="math-box">
+        \[ L_{2,\text{proj}}^2 = L_1'^2 + r^2 - 2 L_1' r \cos\psi \]
+      </div>
+      <p>車体座標と体格を固定して考えているため \(L_1'\) と \(r\) は定数です。両辺を微分して、側面腕長 \(L_{2,\text{proj}}\) が少し縮んだときの角度変化 \(d\psi\) を求めます。</p>
+      <div class="math-box">
+        \[ 2 L_{2,\text{proj}}\, dL_{2,\text{proj}} = 2 L_1' r \sin\psi\, d\psi \]
+      </div>
+      <p>水平基準で \(\theta + \psi + \varphi = 90^\circ\)（\(\varphi\) も固定）なので \(d\theta = -d\psi\) となり、腕ロス \(1\,\text{mm}\) あたりの体幹前傾増分（角度感度、度数法への換算係数 \(180^\circ/\pi\) を含む）は次の式で表せます。</p>
+      <div class="math-box highlight">
+        \[ s = \left|\frac{d\theta}{d L_{2,\text{proj}}}\right| = \frac{180^\circ}{\pi}\cdot\frac{L_{2,\text{proj}}}{L_1'\, r \sin\psi} \quad [^\circ/\text{mm}] \]
+      </div>
+      <p>SEROW 250 は \(\sin\psi = 0.997\)（ほぼ直角）と大きいにもかかわらず、分母にある距離 \(r\) 自体が CBR1000RR-R の約半分しかないため、積 \(r \sin\psi\) が大きく縮んで感度が高くなります（下表の角度感度は、車種間の位置 \(r\) の違いだけを純粋比較するため、横開きゼロ時の共通基準長 \(L_{2,0} = 620.0\,\text{mm}\) を代入して算出しています）。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>車種</th>
+              <th class="num">距離 \(r\) (160cm換算)</th>
+              <th class="num">内角 \(\psi\)</th>
+              <th class="num">\(\sin\psi\)</th>
+              <th class="num">有効分母 \(r\sin\psi\)</th>
+              <th class="num">角度感度（\(L_{2,0}\)基準）</th>
+              <th class="num">CBR比</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>CBR1000RR-R</td><td class="num">745.5 mm</td><td class="num">55.5°</td><td class="num">0.824</td><td class="num">614.4 mm</td><td class="num">0.114 °/mm</td><td class="num">1.00 倍</td></tr>
+            <tr><td>CB400SF</td><td class="num">597.4 mm</td><td class="num">67.8°</td><td class="num">0.926</td><td class="num">553.3 mm</td><td class="num">0.127 °/mm</td><td class="num">1.11 倍</td></tr>
+            <tr><td>V-Strom 800</td><td class="num">566.1 mm</td><td class="num">70.5°</td><td class="num">0.942</td><td class="num">533.5 mm</td><td class="num">0.132 °/mm</td><td class="num">1.16 倍</td></tr>
+            <tr><td>Africa Twin</td><td class="num">510.5 mm</td><td class="num">75.2°</td><td class="num">0.967</td><td class="num">493.7 mm</td><td class="num">0.142 °/mm</td><td class="num">1.25 倍</td></tr>
+            <tr><td>X-ADV</td><td class="num">482.6 mm</td><td class="num">77.7°</td><td class="num">0.977</td><td class="num">471.6 mm</td><td class="num">0.149 °/mm</td><td class="num">1.31 倍</td></tr>
+            <tr><td>KLX230SM</td><td class="num">445.6 mm</td><td class="num">81.1°</td><td class="num">0.988</td><td class="num">440.3 mm</td><td class="num">0.160 °/mm</td><td class="num">1.40 倍</td></tr>
+            <tr class="emph"><td>SEROW 250</td><td class="num">398.7 mm</td><td class="num">85.8°</td><td class="num">0.997</td><td class="num">397.6 mm</td><td class="num">0.177 °/mm</td><td class="num">1.55 倍</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. 幅2乗則の式 \(\delta(\Delta L_2)\) のどこに角度感度が入るか</h2>
+      <p><a class="inline-link" href="width_nonlinearity_guide.html">幅の2乗非線形解説 ↗</a> のステップ③で導いた増分 \(\delta(\Delta L_2)\) は、腕の短縮量（長さの減少分）を表す式です（本ページでの \(\delta(\cdot)\) は体格変化による増分を表します）。</p>
+      <div class="math-box">
+        \[ \delta(\Delta L_2) \approx \frac{l_{\text{grip}} - W_{\text{sh},0}}{2 L_{2,0}} \times \frac{l_{\text{grip}}}{2}\left(\frac{1}{k} - 1\right) \quad [\text{mm}] \]
+      </div>
+      <p>体幹の前傾増分 \(\Delta\theta_{\text{width}}\ [^\circ]\) へ直す段階で、第1節で求めた角度感度 \(s\) が<strong>外から掛ける係数</strong>として掛かります。</p>
+      <div class="math-box highlight">
+        \[ \Delta\theta_{\text{width}} \approx \underbrace{\left(\frac{180^\circ}{\pi}\cdot\frac{L_{2,\text{proj}}}{L_1'\, r \sin\psi}\right)}_{\text{角度感度 } s\ [^\circ/\text{mm}]} \times \underbrace{\delta(\Delta L_2)}_{\text{ステップ③の腕ロス } [\text{mm}]} \]
+      </div>
+      <p>同ページ3節の散布図にある破線は、全車種の角度感度 \(s\) の中央値（0.126 °/mm）だけを固定して掛けた基準線です。そのため、感度が中央値より高い SEROW 250（\(L_{2,0}\) 基準で 0.177 °/mm、実投影腕長でも 0.172 °/mm）ほど破線の上側へ離れます。</p>
+    </section>
+  </div>
+</body>
+</html>

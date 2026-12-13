@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>cos γ₃D = (L₂,proj / L₂) cos γ の導出 — 幅X・進行Y・天地Z版</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --border: #dce3ec;
+    --text: #1e293b;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --red: #dc2626;
+    --teal: #0d9488;
+    --purple: #7c3aed;
+    --amber: #d97706;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .container { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 1.45rem; margin: 0 0 6px 0; }
+  .subtitle { color: var(--muted); font-size: 0.92rem; margin-bottom: 12px; }
+  .nav-links { margin: 6px 0 16px 0; display: flex; gap: 14px; flex-wrap: wrap; }
+  .nav-links a { color: var(--blue); text-decoration: none; font-weight: bold; font-size: 0.88rem; }
+  .nav-links a:hover { text-decoration: underline; }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    margin-bottom: 16px;
+  }
+  .card h2 {
+    font-size: 1.08rem;
+    margin: 0 0 10px 0;
+    padding-bottom: 6px;
+    border-bottom: 2px solid #edf2f7;
+    line-height: 1.45;
+  }
+  .step-badge {
+    display: inline-block;
+    background: #dbeafe;
+    color: var(--blue);
+    font-size: 0.78rem;
+    font-weight: bold;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 6px;
+    vertical-align: 1px;
+    white-space: nowrap;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 980px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+
+  .axis-chips {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .axis-chip {
+    font-size: 0.84rem;
+    font-weight: bold;
+    padding: 4px 10px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+  }
+
+  .math-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-size: 1.06rem;
+    overflow-x: auto;
+  }
+  .math-box.highlight {
+    background: #eff6ff;
+    border-color: #bfdbfe;
+    border-left-color: var(--blue);
+  }
+  .eq-row {
+    margin: 6px 0;
+    text-align: center;
+  }
+  .eq-row .katex-display { margin: 0.25em 0; }
+  .frac {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    vertical-align: middle;
+    margin: 0 4px;
+    line-height: 1.15;
+  }
+  .frac .num {
+    border-bottom: 1.8px solid var(--text);
+    padding: 0 6px 3px 6px;
+  }
+  .frac .den {
+    padding: 3px 6px 0 6px;
+  }
+  .vec {
+    position: relative;
+    display: inline-block;
+    font-style: italic;
+    font-weight: bold;
+  }
+  .vec::before {
+    content: "→";
+    position: absolute;
+    top: -0.68em;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.72em;
+    font-style: normal;
+  }
+  .zero-kill {
+    display: inline-block;
+    background: #fee2e2;
+    color: var(--red);
+    font-weight: bold;
+    padding: 1px 7px;
+    border-radius: 6px;
+    border: 1px solid #fecaca;
+  }
+  .c-blue { color: var(--blue); font-weight: bold; }
+  .c-red { color: var(--red); font-weight: bold; }
+  .c-teal { color: var(--teal); font-weight: bold; }
+  .c-purple { color: var(--purple); font-weight: bold; }
+  .c-amber { color: var(--amber); font-weight: bold; }
+
+  table.vec-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 8px;
+    font-size: 0.92rem;
+  }
+  table.vec-table th, table.vec-table td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.vec-table th { background: #f1f5f9; font-weight: bold; }
+  .serif { font-family: "Cambria Math", "Cambria", "Times New Roman", serif; font-size: 1.05rem; }
+
+  .controls {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+  }
+  .preset-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .preset-btn {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+  }
+  .preset-btn:hover { background: #eff6ff; border-color: var(--blue); }
+  .preset-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); font-weight: bold; }
+
+  .slider-wrap { display: flex; align-items: center; gap: 10px; margin-top: 8px; font-size: 0.9rem; }
+  input[type="range"] { flex: 1; accent-color: var(--blue); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
+  .kpi { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px 10px; }
+  .kpi .label { font-size: 0.78rem; color: var(--muted); }
+  .kpi .val { font-size: 1.12rem; font-weight: bold; font-family: "Cambria Math", "Meiryo", sans-serif; }
+  .note { font-size: 0.86rem; color: var(--muted); margin-top: 8px; }
+  #diagSvg text { paint-order: stroke; stroke: #fcfdff; stroke-width: 4.5px; stroke-linejoin: round; }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.css" integrity="sha384-WwGtaC6ywCHxA5cstpj/3+xIZvTez8dq2IcBQaXRkenHZ7FVVq1ZROtURwfbtTlG" crossorigin="anonymous" />
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js" integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz" crossorigin="anonymous"></script>
+<script>
+  window.renderKatexIn = function(root) {
+    if (typeof renderMathInElement === "function") {
+      renderMathInElement(root || document.body, {
+        delimiters: [
+          { left: "$$", right: "$$", display: true },
+          { left: "\\[", right: "\\]", display: true },
+          { left: "\\(", right: "\\)", display: false }
+        ],
+        ignoredTags: ["script", "noscript", "style", "textarea", "pre", "code", "svg", "option"],
+        throwOnError: false
+      });
+    }
+  };
+  document.addEventListener("DOMContentLoaded", function() { window.renderKatexIn(document.body); });
+</script>
+</head>
+<body>
+<div class="container">
+  <h1>\(\cos\gamma_{\text{3D}} = \frac{L_{2,\text{proj}}}{L_2}\cos\gamma\) の導出</h1>
+  <div class="subtitle">座標軸を <strong>\(X\)＝幅方向・\(Y\)＝進行方向・\(Z\)＝天地（高さ）方向</strong> とおいた 3D空間での導出と立体図解</div>
+  <div class="nav-links">
+    <a href="model_derivation.html#part2">← モデルの計算式・導出へ戻る</a>
+    <a href="index.html">第19回補足トップへ</a>
+    <a href="angle_diagram.html">角度図解へ</a>
+    <a href="motorcycle_table.html">統合データ表へ</a>
+  </div>
+
+  <div class="grid-2">
+    <!-- Left: Interactive 3D Diagram -->
+    <div class="card">
+      <h2><span class="step-badge">3D図解</span> 地面(\(XY\)) ＋ 天地(\(Z\)) における側面投影と腕開き</h2>
+      <div class="axis-chips">
+        <span class="axis-chip c-purple">\(X\) 軸：幅方向（左右）</span>
+        <span class="axis-chip c-teal">\(Y\) 軸：進行方向（前方 \(a\)）</span>
+        <span class="axis-chip c-blue">\(Z\) 軸：天地方向（高さ \(b\)）</span>
+      </div>
+      <div class="controls">
+        <div><strong>車種プリセット</strong>（身長 175 cm 基準）</div>
+        <div class="preset-row" id="presetRow">
+          <button class="preset-btn" data-l="530">横開きゼロ (530mm)</button>
+          <button class="preset-btn" data-l="685">CBR1000RR-R (685mm)</button>
+          <button class="preset-btn" data-l="750">ZX-10R (750mm)</button>
+          <button class="preset-btn" data-l="830">BOLT (830mm)</button>
+          <button class="preset-btn active" data-l="975">V-Strom 800 (975mm)</button>
+        </div>
+        <div class="slider-wrap">
+          <span>ハンドル幅 \(l\)：</span>
+          <input type="range" id="widthSlider" min="530" max="1000" step="5" value="975" />
+          <strong id="widthReadout" style="min-width:74px;">975 mm</strong>
+        </div>
+        <div class="slider-wrap">
+          <span>側面角 \(\gamma\)：</span>
+          <input type="range" id="gammaSlider" min="25" max="85" step="1" value="65" />
+          <strong id="gammaReadout" style="min-width:74px;">65°</strong>
+        </div>
+      </div>
+
+      <svg id="diagSvg" viewBox="0 0 680 465" width="100%" style="background:#fcfdff; border:1px solid #e2e8f0; border-radius:8px;">
+        <defs>
+          <marker id="arrBlue" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+            <polygon points="0,0 8,3.5 0,7" fill="#2563eb" />
+          </marker>
+          <marker id="arrTeal" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+            <polygon points="0,0 8,3.5 0,7" fill="#0d9488" />
+          </marker>
+          <marker id="arrRed" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+            <polygon points="0,0 8,3.5 0,7" fill="#dc2626" />
+          </marker>
+          <marker id="arrPurple" markerWidth="8" markerHeight="8" refX="7" refY="3.5" orient="auto">
+            <polygon points="0,0 8,3.5 0,7" fill="#7c3aed" />
+          </marker>
+          <marker id="arrAxis" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto">
+            <polygon points="0,0 7,3 0,6" fill="#94a3b8" />
+          </marker>
+        </defs>
+
+        <!-- Horizontal XY ground plane + Vertical YZ sagittal plane -->
+        <polygon id="floorPlane" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+        <g id="floorGrid" stroke="#e2e8f0" stroke-width="1"></g>
+        <polygon id="yzPlane" fill="rgba(239, 246, 255, 0.85)" stroke="#93c5fd" stroke-width="1.5" />
+        <text id="lblPlaneYZ" fill="#2563eb" font-size="13" font-weight="bold">側面図＝YZ平面 (X = 0)</text>
+        <text id="lblPlaneXY" fill="#64748b" font-size="12" font-weight="bold">地面＝XY水平面 (Z = 0)</text>
+
+        <!-- 3D Coordinate Axes -->
+        <line id="axY" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrAxis)" />
+        <line id="axZ" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrAxis)" />
+        <line id="axX" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrAxis)" />
+        <text id="lblAxY" fill="#0d9488" font-size="13" font-weight="bold">Y (進行方向)</text>
+        <text id="lblAxZ" fill="#2563eb" font-size="13" font-weight="bold">Z (天地)</text>
+        <text id="lblAxX" fill="#7c3aed" font-size="13" font-weight="bold">X (幅)</text>
+
+        <!-- Drop line to floor for depth perception -->
+        <line id="dropG3d" stroke="#cbd5e1" stroke-dasharray="4,3" stroke-width="1.4" />
+        <line id="dropG2d" stroke="#cbd5e1" stroke-dasharray="4,3" stroke-width="1.4" />
+
+        <!-- Angle arcs -->
+        <path id="arcGamma2d" fill="rgba(13,148,136,0.16)" stroke="#0d9488" stroke-width="2" />
+        <path id="arcGamma3d" fill="rgba(220,38,38,0.14)" stroke="#dc2626" stroke-width="2" />
+
+        <!-- Lateral offset X and right-angle bracket -->
+        <line id="latLine" stroke="#7c3aed" stroke-width="3.2" stroke-dasharray="6,4" marker-end="url(#arrPurple)" />
+        <path id="rightAngleMark" fill="none" stroke="#64748b" stroke-width="1.8" />
+
+        <!-- Vectors from S -->
+        <line id="torsoVec" stroke="#2563eb" stroke-width="4.5" marker-end="url(#arrBlue)" />
+        <line id="arm2dVec" stroke="#0d9488" stroke-width="4" stroke-dasharray="7,4" marker-end="url(#arrTeal)" />
+        <line id="arm3dVec" stroke="#dc2626" stroke-width="4.5" marker-end="url(#arrRed)" />
+
+        <!-- Points -->
+        <circle id="ptS" r="6" fill="#1e293b" />
+        <circle id="ptH" r="5" fill="#2563eb" />
+        <circle id="ptG2d" r="5" fill="#0d9488" />
+        <circle id="ptG3d" r="6" fill="#dc2626" />
+
+        <!-- Labels -->
+        <text id="lblS" font-size="14" font-weight="bold" fill="#1e293b">S (肩)</text>
+        <text id="lblH" font-size="13" font-weight="bold" fill="#2563eb"></text>
+        <text id="lblG2d" font-size="13" font-weight="bold" fill="#0d9488"></text>
+        <text id="lblG3d" font-size="13" font-weight="bold" fill="#dc2626"></text>
+        <text id="lblDx" font-size="13" font-weight="bold" fill="#7c3aed"></text>
+        <text id="lblGam2d" font-size="14" font-weight="bold" fill="#0d9488"></text>
+        <text id="lblGam3d" font-size="14" font-weight="bold" fill="#dc2626"></text>
+      </svg>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="label">幅方向オフセット（\(X\)成分）\(\Delta w = (l - W_s) / 2\)（\(W_s = 530\,\text{mm}\)）</div>
+          <div class="val c-purple" id="kpiDx">77.5 mm</div>
+        </div>
+        <div class="kpi">
+          <div class="label">投影長比 \(L_{2,\text{proj}} / L_2\)</div>
+          <div class="val c-teal" id="kpiRatio">0.9922</div>
+        </div>
+        <div class="kpi">
+          <div class="label">側面角 \(\gamma\) vs 3D角 \(\gamma_{\text{3D}}\)</div>
+          <div class="val"><span class="c-teal" id="kpiG2d">65.00°</span> → <span class="c-red" id="kpiG3d">65.21°</span></div>
+        </div>
+        <div class="kpi">
+          <div class="label">幅方向への開きによる増加 \((\gamma_{\text{3D}} - \gamma)\)</div>
+          <div class="val c-red" id="kpiDiff">+0.21°</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Derivation Steps -->
+    <div>
+      <div class="card">
+        <h2><span class="step-badge">Step 1</span> 3本のベクトルを \((X, Y, Z)\) で表す</h2>
+        <p style="margin:0 0 8px 0;">
+          <strong>\(X\)＝幅方向</strong>、<strong>\(Y\)＝進行方向</strong>、<strong>\(Z\)＝天地（高さ）方向</strong>にとります。<br>
+          側面図は <strong>\(YZ\) 平面（\(X = 0\)）</strong> になります。
+        </p>
+        <table class="vec-table">
+          <thead>
+            <tr><th>ベクトル</th><th>成分 (\(X\):幅, \(Y\):進行, \(Z\):天地)</th><th>長さ</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="c-blue">体幹</span> \(\vec{v}_{\text{torso}}\)<br><small>（肩 \(S\) → 股関節 \(H\)）</small></td>
+              <td>\((\textcolor{#2563eb}{0},\ u_y,\ u_z)\)</td>
+              <td>\(\textcolor{#2563eb}{L_1'}\)</td>
+            </tr>
+            <tr>
+              <td><span class="c-red">3D腕線</span> \(\vec{v}_{\text{arm,3D}}\)<br><small>（肩 \(S\) → 3Dグリップ \(G\)）</small></td>
+              <td>\((\textcolor{#7c3aed}{\Delta w},\ w_y,\ w_z)\)</td>
+              <td>\(\textcolor{#dc2626}{L_2}\)</td>
+            </tr>
+            <tr>
+              <td><span class="c-teal">側面腕線</span> \(\vec{v}_{\text{arm,YZ}}\)<br><small>（\(YZ\) 平面への投影）</small></td>
+              <td>\((\textcolor{#0d9488}{0},\ w_y,\ w_z)\)</td>
+              <td>\(\textcolor{#0d9488}{L_{2,\text{proj}}}\)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2><span class="step-badge">Step 2</span> 内積をとると \(X\)（幅）成分が消える</h2>
+        <p style="margin:0 0 6px 0;">側面図（\(YZ\) 平面）の角 <strong class="c-teal">\(\gamma\)</strong> は、体幹と側面腕線の内積から次の通り求まります。</p>
+        <div class="math-box">
+          <div class="eq-row">
+            \[ \vec{v}_{\text{torso}} \cdot \vec{v}_{\text{arm,YZ}} = u_y w_y + u_z w_z = \textcolor{#2563eb}{L_1'}\,\textcolor{#0d9488}{L_{2,\text{proj}}} \cos\textcolor{#0d9488}{\gamma} \]
+          </div>
+        </div>
+        <p style="margin:8px 0 6px 0;">次に 3D腕線との内積をとると、体幹の幅成分 \(X\) が \(0\) なので幅の項が消えます。</p>
+        <div class="math-box">
+          <div class="eq-row">
+            \[ \vec{v}_{\text{torso}} \cdot \vec{v}_{\text{arm,3D}} = \colorbox{#fee2e2}{$\textcolor{#dc2626}{0 \cdot \Delta w}$} + u_y w_y + u_z w_z = u_y w_y + u_z w_z \]
+          </div>
+          <div class="eq-row">
+            \[ \Rightarrow \textcolor{#2563eb}{L_1'}\,\textcolor{#dc2626}{L_2} \cos\textcolor{#dc2626}{\gamma_{\text{3D}}} = \textcolor{#2563eb}{L_1'}\,\textcolor{#0d9488}{L_{2,\text{proj}}} \cos\textcolor{#0d9488}{\gamma} \]
+          </div>
+        </div>
+        <p style="margin:8px 0 6px 0;">両辺を \(L_1' L_2\) で割れば求める換算式が得られます。</p>
+        <div class="math-box highlight">
+          <div class="eq-row" style="font-size:1.22rem;">
+            \[ \cos\textcolor{#dc2626}{\gamma_{\text{3D}}} = \frac{\textcolor{#0d9488}{L_{2,\text{proj}}}}{\textcolor{#dc2626}{L_2}} \cos\textcolor{#0d9488}{\gamma} \]
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const L2 = 619.94519; // 175cm, beta=35deg
+const L1p = 505.0;
+const Ws = 530.0;
+
+const widthSlider = document.getElementById("widthSlider");
+const gammaSlider = document.getElementById("gammaSlider");
+const presetBtns = document.querySelectorAll(".preset-btn");
+
+// 3D (X: width, Y: forward, Z: up) -> 2D screen (px, py)
+const OX = 215, OY = 365, SC = 0.36;
+function proj(X, Y, Z) {
+  return [
+    OX + SC * (0.90 * Y + 0.65 * X),
+    OY - SC * (Z + 0.28 * Y - 0.52 * X)
+  ];
+}
+function ptsStr(arr) { return arr.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join(" "); }
+
+// Build static floor grid, floor polygon, YZ plane, and 3D axes
+function drawStaticScene() {
+  const floorPts = [proj(0, -250, 0), proj(0, 620, 0), proj(320, 620, 0), proj(320, -250, 0)];
+  document.getElementById("floorPlane").setAttribute("points", ptsStr(floorPts));
+
+  const gridG = document.getElementById("floorGrid");
+  gridG.innerHTML = "";
+  for (let x = 80; x <= 320; x += 80) {
+    const p1 = proj(x, -250, 0), p2 = proj(x, 620, 0);
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", p1[0]); l.setAttribute("y1", p1[1]); l.setAttribute("x2", p2[0]); l.setAttribute("y2", p2[1]);
+    gridG.appendChild(l);
+  }
+  for (let y = -150; y <= 600; y += 150) {
+    const p1 = proj(0, y, 0), p2 = proj(320, y, 0);
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("x1", p1[0]); l.setAttribute("y1", p1[1]); l.setAttribute("x2", p2[0]); l.setAttribute("y2", p2[1]);
+    gridG.appendChild(l);
+  }
+
+  const yzPts = [proj(0, -250, 0), proj(0, 620, 0), proj(0, 620, 740), proj(0, -250, 740)];
+  document.getElementById("yzPlane").setAttribute("points", ptsStr(yzPts));
+
+  const lblYZ = proj(0, 260, 700);
+  document.getElementById("lblPlaneYZ").setAttribute("x", lblYZ[0]);
+  document.getElementById("lblPlaneYZ").setAttribute("y", lblYZ[1]);
+  const lblXY = proj(130, -210, 0);
+  document.getElementById("lblPlaneXY").setAttribute("x", lblXY[0]);
+  document.getElementById("lblPlaneXY").setAttribute("y", lblXY[1] + 28);
+
+  // Coordinate axes starting from (0, -250, 0)
+  const o = proj(0, -250, 0);
+  const yTip = proj(0, 660, 0);
+  const zTip = proj(0, -250, 790);
+  const xTip = proj(300, -250, 0);
+  const setL = (id, a, b) => {
+    const el = document.getElementById(id);
+    el.setAttribute("x1", a[0]); el.setAttribute("y1", a[1]); el.setAttribute("x2", b[0]); el.setAttribute("y2", b[1]);
+  };
+  setL("axY", o, yTip);
+  setL("axZ", o, zTip);
+  setL("axX", o, xTip);
+
+  document.getElementById("lblAxY").setAttribute("x", yTip[0] + 6); document.getElementById("lblAxY").setAttribute("y", yTip[1] + 4);
+  document.getElementById("lblAxZ").setAttribute("x", zTip[0] + 8); document.getElementById("lblAxZ").setAttribute("y", zTip[1] + 4);
+  document.getElementById("lblAxX").setAttribute("x", xTip[0] + 6); document.getElementById("lblAxX").setAttribute("y", xTip[1] + 10);
+}
+
+function update() {
+  const l = parseFloat(widthSlider.value);
+  const gDeg = parseFloat(gammaSlider.value);
+  document.getElementById("widthReadout").textContent = l + " mm";
+  document.getElementById("gammaReadout").textContent = gDeg + "°";
+
+  const dx = (l - Ws) / 2.0;
+  const L2p = Math.sqrt(Math.max(1e-6, L2 * L2 - dx * dx));
+  const ratio = L2p / L2;
+  const gRad = gDeg * Math.PI / 180;
+  const cosG3d = ratio * Math.cos(gRad);
+  const g3dDeg = Math.acos(Math.max(-1, Math.min(1, cosG3d))) * 180 / Math.PI;
+
+  document.getElementById("kpiDx").textContent = dx.toFixed(1) + " mm";
+  document.getElementById("kpiRatio").textContent = ratio.toFixed(4);
+  document.getElementById("kpiG2d").textContent = gDeg.toFixed(2) + "°";
+  document.getElementById("kpiG3d").textContent = g3dDeg.toFixed(2) + "°";
+  document.getElementById("kpiDiff").textContent = "+" + (g3dDeg - gDeg).toFixed(2) + "°";
+
+  // 3D positions in (X, Y, Z)
+  const theta = 18 * Math.PI / 180;
+  const S3 = [0, 0, 660];
+  const H3 = [0, -L1p * Math.sin(theta), 660 - L1p * Math.cos(theta)];
+  const phiArm = gRad - theta; // angle from -Z toward +Y
+  const G2_3 = [0, L2p * Math.sin(phiArm), 660 - L2p * Math.cos(phiArm)];
+  const G3_3 = [dx, G2_3[1], G2_3[2]];
+
+  const S = proj(...S3);
+  const H = proj(...H3);
+  const G2 = proj(...G2_3);
+  const G3 = proj(...G3_3);
+  const G2floor = proj(0, G2_3[1], 0);
+  const G3floor = proj(dx, G2_3[1], 0);
+
+  const setLine = (id, p1, p2) => {
+    const el = document.getElementById(id);
+    el.setAttribute("x1", p1[0]); el.setAttribute("y1", p1[1]);
+    el.setAttribute("x2", p2[0]); el.setAttribute("y2", p2[1]);
+  };
+  const setCircle = (id, p) => {
+    const el = document.getElementById(id);
+    el.setAttribute("cx", p[0]); el.setAttribute("cy", p[1]);
+  };
+
+  setLine("torsoVec", S, H);
+  setLine("arm2dVec", S, G2);
+  setLine("arm3dVec", S, G3);
+  setLine("latLine", G2, G3);
+  setLine("dropG2d", G2, G2floor);
+  setLine("dropG3d", G3, G3floor);
+
+  if (dx < 2) {
+    document.getElementById("latLine").setAttribute("opacity", "0");
+    document.getElementById("rightAngleMark").setAttribute("opacity", "0");
+    document.getElementById("dropG3d").setAttribute("opacity", "0");
+  } else {
+    document.getElementById("latLine").setAttribute("opacity", "1");
+    document.getElementById("rightAngleMark").setAttribute("opacity", "1");
+    document.getElementById("dropG3d").setAttribute("opacity", "1");
+    // 3D right angle corner at G2
+    const stepS = 35, stepX = 35;
+    const pA = proj(0, G2_3[1] - stepS * Math.sin(phiArm), G2_3[2] + stepS * Math.cos(phiArm));
+    const pB = proj(stepX, G2_3[1] - stepS * Math.sin(phiArm), G2_3[2] + stepS * Math.cos(phiArm));
+    const pC = proj(stepX, G2_3[1], G2_3[2]);
+    document.getElementById("rightAngleMark").setAttribute("d",
+      `M ${pA[0]} ${pA[1]} L ${pB[0]} ${pB[1]} L ${pC[0]} ${pC[1]}`
+    );
+  }
+
+  setCircle("ptS", S);
+  setCircle("ptH", H);
+  setCircle("ptG2d", G2);
+  setCircle("ptG3d", G3);
+
+  const setTxt = (id, x, y, txt) => {
+    const el = document.getElementById(id);
+    el.setAttribute("x", x); el.setAttribute("y", y);
+    if (txt !== undefined) el.textContent = txt;
+  };
+  setTxt("lblS", S[0] + 10, S[1] - 12);
+  document.getElementById("lblS").setAttribute("text-anchor", "start");
+  setTxt("lblH", H[0] - 14, H[1] + 18, "H (X=0, L₁')");
+  document.getElementById("lblH").setAttribute("text-anchor", "end");
+  setTxt("lblG2d", G2[0] + 4, G2[1] - 20, `G_YZ (L₂,proj=${L2p.toFixed(0)})`);
+  setTxt("lblG3d", G3[0] + 12, G3[1] - 6, dx >= 2 ? `G_3D (L₂=${L2.toFixed(0)})` : "");
+  setTxt("lblDx", (G2[0] + G3[0]) / 2 - 12, (G2[1] + G3[1]) / 2 + 22, dx >= 2 ? `Δw=${dx.toFixed(1)}` : "");
+  document.getElementById("lblDx").setAttribute("text-anchor", "end");
+
+  // Angle arc inside YZ plane (gamma)
+  const rArc = 140;
+  let d2 = `M ${S[0]} ${S[1]} `;
+  for (let i = 0; i <= 20; i++) {
+    const ang = -theta + (gRad * i / 20);
+    const p = proj(0, rArc * Math.sin(ang), 660 - rArc * Math.cos(ang));
+    d2 += `L ${p[0].toFixed(1)} ${p[1].toFixed(1)} `;
+  }
+  d2 += "Z";
+  document.getElementById("arcGamma2d").setAttribute("d", d2);
+  const mid2 = proj(0, (rArc + 32) * Math.sin(-theta + gRad * 0.45), 660 - (rArc + 32) * Math.cos(-theta + gRad * 0.45));
+  setTxt("lblGam2d", mid2[0] - 18, mid2[1] + 4, `γ=${gDeg}°`);
+
+  // Visual 3D arc between torso & arm3d
+  if (dx >= 2) {
+    document.getElementById("arcGamma3d").setAttribute("opacity", "1");
+    const vT = [H3[0] - S3[0], H3[1] - S3[1], H3[2] - S3[2]];
+    const vA = [G3_3[0] - S3[0], G3_3[1] - S3[1], G3_3[2] - S3[2]];
+    const nT = Math.hypot(...vT), nA = Math.hypot(...vA);
+    const uT = vT.map(v => v / nT), uA = vA.map(v => v / nA);
+    const r3 = 250;
+    let d3 = `M ${S[0]} ${S[1]} `;
+    for (let i = 0; i <= 20; i++) {
+      const f = i / 20;
+      const vec = [uT[0]*(1-f)+uA[0]*f, uT[1]*(1-f)+uA[1]*f, uT[2]*(1-f)+uA[2]*f];
+      const nv = Math.hypot(...vec);
+      const p = proj(S3[0] + r3 * vec[0]/nv, S3[1] + r3 * vec[1]/nv, S3[2] + r3 * vec[2]/nv);
+      d3 += `L ${p[0].toFixed(1)} ${p[1].toFixed(1)} `;
+    }
+    d3 += "Z";
+    document.getElementById("arcGamma3d").setAttribute("d", d3);
+    const fM = 0.46;
+    const vM = [uT[0]*(1-fM)+uA[0]*fM, uT[1]*(1-fM)+uA[1]*fM, uT[2]*(1-fM)+uA[2]*fM];
+    const nvM = Math.hypot(...vM);
+    const pM = proj(S3[0] + (r3 + 32) * vM[0]/nvM, S3[1] + (r3 + 32) * vM[1]/nvM, S3[2] + (r3 + 32) * vM[2]/nvM);
+    const elG3 = document.getElementById("lblGam3d");
+    elG3.setAttribute("x", pM[0] - 6);
+    elG3.setAttribute("y", pM[1] + 16);
+    elG3.setAttribute("text-anchor", "middle");
+    elG3.innerHTML = `γ<tspan dy="3" font-size="10">3D</tspan><tspan dy="-3">=${g3dDeg.toFixed(2)}°</tspan>`;
+  } else {
+    document.getElementById("arcGamma3d").setAttribute("opacity", "0");
+    setTxt("lblGam3d", 0, 0, "");
+  }
+}
+
+presetBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    presetBtns.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    widthSlider.value = btn.dataset.l;
+    update();
+  });
+});
+widthSlider.addEventListener("input", () => {
+  presetBtns.forEach(b => b.classList.toggle("active", b.dataset.l === widthSlider.value));
+  update();
+});
+gammaSlider.addEventListener("input", update);
+drawStaticScene();
+update();
+</script>
+</body>
+</html>
