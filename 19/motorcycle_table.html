@@ -664,7 +664,7 @@
 
   <div class="footer-note">
     ※ 元となる前傾率％データ・基準図面座標の出典は <a href="https://www.youtube.com/@pentaro" target="_blank" rel="noopener noreferrer" style="color:#2563eb;font-weight:bold;">https://www.youtube.com/@pentaro</a> です（メーカー公式全幅での補正および 3D 2リンクモデル算出値は本ページ独自の再計算値です）。<br />
-    ※ 本表の 0.03t版・0.23t版・Δ差（＝0.23t − 0.03t）は全車種ともメーカー公式全幅に基づく統一式で算出しています（元資料値と差がある XSR900GP・GSX-8T/8TT・Tenere 700 (2025)・GIXXER 150・V-Strom 250 はセルの「*」上で元資料値を確認可能。経緯は <a href="index.html#notes" style="color:#2563eb;font-weight:bold;">補足トップの諸元補正ノート</a> 参照）。<br />
+    ※ 本表の 0.03t版・0.23t版・Δ差（＝0.23t − 0.03t）は全車種ともメーカー公式全幅に基づく統一式で算出しています（元資料値と差がある XSR900 GP・GSX-8T/8TT・Tenere 700 (2025)・GIXXER 150・V-Strom 250 はセルの「*」上で元資料値を確認可能。経緯は <a href="index.html#notes" style="color:#2563eb;font-weight:bold;">補足トップの諸元補正ノート</a> 参照）。<br />
     ※ 3D 2リンクモデルの各角度は選択中の身長（標準 175cm）・肘曲げ角 \(\beta\)（標準 35°）・基準幅（\(W_s = 0.2229t + 140 = 530\,\text{mm}\)［肩幅 390 ＋ グリップ戻り 140］）・股関節高さ（\(h_{\text{hip}} = 80\,\text{mm}\)＠175cm）の算出値で、0.03t / 0.23t の切替とは独立しています（\(h_{\text{hip}}\) の変更検証は車種クリック後の詳細図解モーダルで可能です）。
     <details class="formula-details">
       <summary>計算式仕様（0.03t版 と 0.23t版 の違い）を表示</summary>
@@ -761,7 +761,7 @@ JP,2,YZF-R1,690,657.0,0.0,diagram,,,65.5,,,75.7,,,35.1,53.8,18.7,
 JP,3,YZF-R7,705,629.0,16.0,diagram,54.6,57.3,60.0,63.0,66.2,69.7,73.4,77.3,31.6,50.2,18.6,
 JP,4,ZX-10R,750,597.0,-5.0,diagram,,,59.3,,,68.6,,,32.0,47.0,15.1,
 JP,5,ZX-6R,710,575.0,-16.0,diagram,,,56.6,,,65.4,,,31.3,44.2,12.9,
-JP,6,XSR900GP,690,611.0,49.0,diagram,50.8,53.4,56.2,59.1,62.3,65.7,69.4,73.3,26.9,47.5,20.6,
+JP,6,XSR900 GP,690,611.0,49.0,diagram,50.8,53.4,56.2,59.1,62.3,65.7,69.4,73.3,26.9,47.5,20.6,
 JP,7,CBR600RR,685,583.0,32.0,diagram,46.3,48.7,51.2,53.8,56.7,59.8,63.1,66.7,26.5,44.2,17.8,
 JP,8,HAYABUSA,735,580.0,49.0,diagram,45.3,47.6,50.1,52.8,55.7,58.9,62.2,65.9,24.9,44.2,19.3,
 JP,9,HAWK11,710,630.0,115.0,diagram,44.4,46.9,49.7,52.6,55.7,59.1,62.8,66.8,22.6,50.1,27.5,
@@ -881,7 +881,7 @@ const GENRE_GROUPS = [
     "CBR250RR","YZF-R125/15","YZF-R125 (海外仕様)","GSX-R125","ZX-25R","ZX-4R"
   ])],
   ["カフェ", new Set([
-    "XSR900GP","HAWK11","SV650X","TRIUMPH SPEED TRIPLE 1200 RR","MV Superveloce 800",
+    "XSR900 GP","HAWK11","SV650X","TRIUMPH SPEED TRIPLE 1200 RR","MV Superveloce 800",
     "TRIUMPH THRUXTON","W800 CAFE","Z900RS CAFE","MOTO GUZZI V7 Stone Corsa"
   ])],
   ["ツアラー", new Set([
@@ -987,7 +987,7 @@ const SCATTER_GENRES = [
 const GENRE_COLOR_MAP = Object.fromEntries(SCATTER_GENRES.map(g => [g.key, g]));
 const MAJOR_SCATTER_LABELS = new Set([
   "CBR1000RR-R", "DUCATI Panigale V4", "YZF-R1", "ZX-10R", "ZX-6R", "CBR600RR",
-  "XSR900GP", "HAWK11", "HAYABUSA", "CBR650R", "Ninja 400", "CB1300SB-SP",
+  "XSR900 GP", "HAWK11", "HAYABUSA", "CBR650R", "Ninja 400", "CB1300SB-SP",
   "Gold Wing", "BOLT", "Rebel 1100", "Rebel 500", "ELIMINATOR",
   "KATANA", "CB400SF", "Z900RS", "Z125 PRO", "TRACER9 GT", "V-Strom 800",
   "Africa Twin", "X-ADV", "KLX230SM", "SEROW 250", "ZX-25R"
@@ -1018,9 +1018,13 @@ function get3DMetrics(row) {
 
 function getFilteredRows() {
   const q = state.search.trim().toLowerCase();
+  const qCompact = q.replace(/\s+/g, "");
   return ALL_ROWS.filter(r => {
     if (state.genre !== "ALL" && r.genre !== state.genre) return false;
-    if (q && !r.model.toLowerCase().includes(q) && !r.category.toLowerCase().includes(q) && !r.genre.toLowerCase().includes(q)) return false;
+    if (q) {
+      const mLow = r.model.toLowerCase();
+      if (!mLow.includes(q) && !mLow.replace(/\s+/g, "").includes(qCompact) && !r.category.toLowerCase().includes(q) && !r.genre.toLowerCase().includes(q)) return false;
+    }
     return true;
   });
 }
@@ -1321,10 +1325,14 @@ function renderOneScatterSvg(svgId, axisType, filtered, vbW, vbH) {
         yMax = 68.0;
       } else {
         const xsAll = pts.map(p => p.x), ysAll = pts.map(p => p.y);
-        xMin = Math.min(...xsAll) - 4;
-        xMax = Math.max(...xsAll) + 4;
-        yMin = Math.min(...ysAll) - 4;
-        yMax = Math.max(...ysAll) + 4;
+        if (xsAll.length > 0) {
+          xMin = Math.min(...xsAll) - 4;
+          xMax = Math.max(...xsAll) + 4;
+          yMin = Math.min(...ysAll) - 4;
+          yMax = Math.max(...ysAll) + 4;
+        } else {
+          xMin = -29.5; xMax = 38.5; yMin = 18.0; yMax = 59.5;
+        }
       }
     } else {
       xMin = 295; xMax = 705;
