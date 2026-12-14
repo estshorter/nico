@@ -1390,15 +1390,45 @@ function renderOneScatterSvg(svgId, axisType, filtered, vbW, vbH) {
       gRef.appendChild(svgEl("line", { x1: sx(0), y1: orgY, x2: sx(0), y2: orgY + usedH, stroke: "#16a34a", "stroke-dasharray": "5,4", "stroke-width": 1.3, opacity: 0.75 }));
       gRef.appendChild(svgEl("text", { x: sx(0) + 4, y: orgY + usedH - 7, "font-size": 10, fill: "#15803d", "font-weight": "bold" }, "直立基準 θ=0°"));
     }
-    for (const c of [20, 35, 50]) {
+    const stepC = (rawSpanX < 28 && rawSpanY < 28) ? 5 : 15;
+    const cStart = Math.ceil((yMin - xMax + 2) / stepC) * stepC;
+    const cEnd = Math.floor((yMax - xMin - 2) / stepC) * stepC;
+    for (let c = cStart; c <= cEnd; c += stepC) {
+      const isZero = c === 0;
       gRef.appendChild(svgEl("line", {
         x1: sx(xMin), y1: sy(xMin + c), x2: sx(xMax), y2: sy(xMax + c),
-        stroke: "#f97316", "stroke-dasharray": "6,4", "stroke-width": 1, opacity: 0.42
+        stroke: isZero ? "#ea580c" : "#f97316",
+        "stroke-dasharray": isZero ? "5,3" : "6,4",
+        "stroke-width": isZero ? 1.2 : 1,
+        opacity: isZero ? 0.62 : 0.42
       }));
-      const lx = Math.max(xMin + 2, Math.min(xMax - 6, yMin + 2 - c));
-      const ly = lx + c;
-      if (ly >= yMin && ly <= yMax - 2) {
-        gRef.appendChild(svgEl("text", { x: sx(lx), y: sy(ly) - 3, "font-size": 9.2, fill: "#c2410c", opacity: 0.75 }, `α−θ=${c}°`));
+      const xLow = Math.max(xMin, yMin - c);
+      const xHigh = Math.min(xMax, yMax - c);
+      if (xHigh - xLow < rawSpanX * 0.18) continue;
+      let lx = xLow + rawSpanX * 0.025;
+      let ly = lx + c;
+      let anchor = "start";
+      let dy = -4;
+      const nearRight = sx(lx) > orgX + usedW - 72;
+      const nearZeroLabel = 0 >= xMin && 0 <= xMax && sx(lx) >= sx(0) - 58 && sx(lx) <= sx(0) + 100 && sy(ly) >= orgY + usedH - 28;
+      // Avoid clipping at the right edge or overlapping "直立基準 θ=0°" by placing at upper-right exit
+      if (nearRight || nearZeroLabel) {
+        lx = xHigh - rawSpanX * 0.02;
+        ly = lx + c;
+        anchor = "end";
+        dy = sy(ly) < orgY + 18 ? 12 : -4;
+      } else if (sy(ly) < orgY + 14) {
+        dy = 12;
+      }
+      if (lx >= xMin && lx <= xMax && ly >= yMin && ly <= yMax) {
+        gRef.appendChild(svgEl("text", {
+          x: sx(lx), y: sy(ly) + dy,
+          "text-anchor": anchor,
+          "font-size": 9.2,
+          "font-weight": isZero ? "bold" : "normal",
+          fill: "#c2410c",
+          opacity: isZero ? 0.9 : 0.78
+        }, isZero ? "α−θ=0° (真下)" : `α−θ=${c}°`));
       }
     }
   } else {
